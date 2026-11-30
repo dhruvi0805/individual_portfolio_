@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme'
 import { defineComponent, h, onMounted, onUnmounted } from 'vue'
 import { useKeyboardNavigation } from './keyboard-navigation'
 import './keyboard-navigation.css'
+import './portfolio.css'
 
 export default {
   extends: DefaultTheme,
