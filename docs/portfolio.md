@@ -50,15 +50,15 @@ description: Selected work in UX research, product design, and operations by Dhr
       <div class="dm-projects">
         <article class="dm-project">
           <div class="dm-cover dm-neuro" aria-hidden="true"><span>2 / 4 / 8 / 16</span></div>
-          <div class="dm-project-body"><h3>NeuroNet</h3><p class="dm-meta">Interaction design · Playable prototype</p><p>A five-question pattern game I built to explore immediate feedback and visible progress. Players see the rule after answering, and scores are saved in the current browser.</p><a href="https://dhruvi0805.github.io/IS218_Game/play/" target="_blank" rel="noopener" aria-label="Play NeuroNet (opens in a new tab)">Play NeuroNet ↗</a></div>
+          <div class="dm-project-body"><h3>NeuroNet</h3><p class="dm-meta">Interaction design · Playable prototype</p><p>A five-question pattern game I built to explore immediate feedback and visible progress. Players see the rule after answering, and scores are saved in the current browser.</p><a href="./case-studies/neuronet.html">Read the NeuroNet case study</a> · <a href="https://dhruvi0805.github.io/IS218_Game/play/" target="_blank" rel="noopener" aria-label="Play NeuroNet (opens in a new tab)">Play NeuroNet ↗</a></div>
         </article>
         <article class="dm-project">
           <div class="dm-cover dm-bench" aria-hidden="true"><span>Bench<br>&amp; Bolt</span></div>
-          <div class="dm-project-body"><h3>Bench &amp; Bolt</h3><p class="dm-meta">Systems design · Team project in progress</p><p>Our team is designing a workflow for bike-repair inquiries. I defined how requests move from intake to a coordinator’s queue, including the information captured and the rules for status changes.</p><a href="https://github.com/apink634/is218-bench-bolt/pull/4">View my contribution ↗</a></div>
+          <div class="dm-project-body"><h3>Bench &amp; Bolt</h3><p class="dm-meta">Systems design · Team project in progress</p><p>Our team is designing a workflow for bike-repair inquiries. I defined how requests move from intake to a coordinator’s queue, including the information captured and the rules for status changes.</p><a href="./case-studies/bench-and-bolt.html">Read the Bench &amp; Bolt case study</a> · <a href="https://github.com/apink634/is218-bench-bolt/pull/4">View my contribution ↗</a></div>
         </article>
         <article class="dm-project">
           <div class="dm-cover dm-money" aria-hidden="true"><span>Funny<br>Money</span></div>
-          <div class="dm-project-body"><h3>Funny Money</h3><p class="dm-meta">UX research · First place, SIGCHI Design Jam</p><p>I used 42 survey responses and two interviews to inform a Figma prototype that helps people discover activities within their budget and track what they spend.</p></div>
+          <div class="dm-project-body"><h3>Funny Money</h3><p class="dm-meta">UX research · First place, SIGCHI Design Jam</p><p>I used surveys and interviews to inform a Figma prototype that helps students discover activities within their budget and track what they spend.</p><a href="./case-studies/funny-money.html">Read the Funny Money case study</a></div>
         </article>
       </div>
     </section>
