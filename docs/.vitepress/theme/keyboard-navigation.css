@@ -1,0 +1,35 @@
+:where(.Layout, .dm-portfolio, .VPLocalSearchBox)
+  :is(a[href], button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #344b96;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+:where(.Layout, .dm-portfolio) :is(a[href], button, summary) {
+  scroll-margin-block: 120px 12px;
+}
+
+.VPLocalSearchBox .shell .search-actions.before {
+  display: flex;
+}
+
+.sidebar-close {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 960px) {
+  .sidebar-close {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.Layout, .dm-portfolio, .VPLocalSearchBox)
+    :is(a[href], button, input, select, textarea, summary):focus-visible {
+    outline-color: Highlight;
+  }
+}
