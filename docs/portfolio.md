@@ -21,14 +21,24 @@ description: Selected work in UX research, product design, and operations by Dhr
         <p>UX researcher and<br> product designer.</p>
         <a class="dm-cta" href="#selected-work"><span aria-hidden="true">↗</span> See my work</a>
       </div>
-      <div class="dm-art" aria-hidden="true">
-        <span class="dm-ribbon"></span>
-        <span class="dm-record"></span>
-        <span class="dm-polaroid dm-polaroid-back"><i></i></span>
-        <span class="dm-polaroid dm-polaroid-front"><i></i></span>
-        <span class="dm-camera"><i></i></span>
-        <span class="dm-spark">✦</span>
-        <span class="dm-spark dm-spark-small">✧</span>
+      <div class="dm-art">
+        <span class="dm-ribbon" aria-hidden="true"></span>
+        <span class="dm-record" aria-hidden="true"></span>
+        <img class="dm-camera" src="/images/hero-camera.webp" alt="" fetchpriority="high">
+        <span class="dm-spark" aria-hidden="true">✦</span>
+        <span class="dm-spark dm-spark-small" aria-hidden="true">✧</span>
+        <a class="dm-polaroid dm-polaroid-neuro" href="./case-studies/neuronet.html">
+          <img class="dm-polaroid-image dm-neuro" src="./case-studies/neuronet-menu.png" alt="">
+          <span class="dm-polaroid-caption">NeuroNet</span>
+        </a>
+        <a class="dm-polaroid dm-polaroid-bench" href="./case-studies/bench-and-bolt.html">
+          <span class="dm-polaroid-image dm-bench" aria-hidden="true"><span>Bench<br>&amp; Bolt</span></span>
+          <span class="dm-polaroid-caption">Bench &amp; Bolt</span>
+        </a>
+        <a class="dm-polaroid dm-polaroid-money" href="./case-studies/funny-money.html">
+          <span class="dm-polaroid-image dm-money" aria-hidden="true"><span>Funny<br>Money</span></span>
+          <span class="dm-polaroid-caption">Funny Money</span>
+        </a>
       </div>
     </section>
     <section class="dm-section" id="about-me" aria-labelledby="dm-about">

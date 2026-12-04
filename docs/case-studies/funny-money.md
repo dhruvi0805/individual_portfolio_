@@ -15,9 +15,12 @@ description: How Dhruvi Malusare used student research to inform the Funny Money
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
-    <header class="dm-hero">
-      <p class="dm-meta">UX research · Figma prototype · First place at the 2026 SIGCHI Design Jam</p>
-      <h1>Funny Money</h1>
+    <header class="dm-hero dm-hero-with-banner">
+      <div>
+        <p class="dm-meta">UX research · Figma prototype · First place at the 2026 SIGCHI Design Jam</p>
+        <h1>Funny Money</h1>
+      </div>
+      <div class="dm-case-banner" aria-hidden="true"><div class="dm-polaroid-image dm-money"><span>Funny<br>Money</span></div></div>
     </header>
     <section class="dm-section" aria-labelledby="case-section-1">
       <h2 id="case-section-1">The problem</h2>

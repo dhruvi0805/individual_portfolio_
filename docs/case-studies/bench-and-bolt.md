@@ -15,9 +15,12 @@ description: Dhruvi Malusare’s contribution to the inquiry workflow for Bench 
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
-    <header class="dm-hero">
-      <p class="dm-meta">Systems design · Team project in progress</p>
-      <h1>Bench &amp; Bolt</h1>
+    <header class="dm-hero dm-hero-with-banner">
+      <div>
+        <p class="dm-meta">Systems design · Team project in progress</p>
+        <h1>Bench &amp; Bolt</h1>
+      </div>
+      <div class="dm-case-banner" aria-hidden="true"><div class="dm-polaroid-image dm-bench"><span>Bench<br>&amp; Bolt</span></div></div>
     </header>
     <section class="dm-section" aria-labelledby="case-section-1">
       <h2 id="case-section-1">The problem</h2>

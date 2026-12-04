@@ -15,9 +15,14 @@ description: How Dhruvi Malusare built the playable pattern-recognition prototyp
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
-    <header class="dm-hero">
-      <p class="dm-meta">Interaction design · Playable prototype</p>
-      <h1>NeuroNet</h1>
+    <header class="dm-hero dm-hero-with-banner">
+      <div>
+        <p class="dm-meta">Interaction design · Playable prototype</p>
+        <h1>NeuroNet</h1>
+      </div>
+      <div class="dm-case-banner">
+        <img class="dm-polaroid-image dm-neuro" src="./neuronet-menu.png" width="1272" height="813" alt="NeuroNet activity menu with Pattern Recognition highlighted as playable and the other nine categories marked unavailable.">
+      </div>
     </header>
     <section class="dm-section" aria-labelledby="case-section-1">
       <h2 id="case-section-1">What I built</h2>
@@ -29,10 +34,7 @@ description: How Dhruvi Malusare built the playable pattern-recognition prototyp
     </section>
     <section class="dm-section" aria-labelledby="case-section-3">
       <h2 id="case-section-3">Prototype artifact</h2>
-      <figure>
-        <img src="./neuronet-menu.png" width="1272" height="813" alt="NeuroNet activity menu with Pattern Recognition highlighted as playable and the other nine categories marked unavailable.">
-        <figcaption>The activity menu shows the scope of the prototype before players enter the five-question game.</figcaption>
-      </figure>
+      <p>The activity menu shows the scope of the prototype before players enter the five-question game.</p>
       <p><a class="dm-artifact-link" href="https://dhruvi0805.github.io/IS218_Game/play/">Play NeuroNet</a></p>
     </section>
   </main>

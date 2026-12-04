@@ -22,14 +22,65 @@
 .dm-art > span { position: absolute; display: block; }
 .dm-ribbon { width: 145%; height: 23%; top: 48%; left: -18%; border-radius: 48% 18% 42% 18%; transform: rotate(-25deg) skewX(-12deg); background: repeating-conic-gradient(#1a1919 0% 25%, #fff 0% 50%) 0 0 / 64px 64px; box-shadow: var(--cream-shadow); }
 .dm-record { width: 66%; aspect-ratio: 1; top: 31%; right: -14%; border-radius: 50%; transform: rotate(20deg); background: linear-gradient(130deg, transparent 27%, #8b857849 45%, transparent 56%), radial-gradient(circle, #161514 0 2%, #d9b89e 2.3% 24%, transparent 24.5%), repeating-radial-gradient(circle, #151515 0 2px, #282626 2px 3px); box-shadow: var(--cream-shadow); }
-.dm-polaroid { width: 32%; aspect-ratio: .84; padding: 4% 4% 8%; background: #fff; border: 1px solid #e5e0d8; box-shadow: var(--cream-shadow); }
-.dm-polaroid i { display: block; height: 100%; background: radial-gradient(circle at 72% 28%, #f2ce8c 0 12%, transparent 14%), linear-gradient(155deg, #a4bacb 0 53%, #8a895c 54% 68%, #505c47 69%); }
-.dm-polaroid-back { top: 0; right: 15%; transform: rotate(16deg); }
-.dm-polaroid-front { left: 0; top: 48%; transform: rotate(-14deg); }
-.dm-polaroid-front i { background: linear-gradient(28deg, #394757 0 24%, transparent 26%), linear-gradient(155deg, #9faec5, #d7ada0 62%, #58616d 63%); }
-.dm-camera { width: 53%; aspect-ratio: 1.52; top: 22%; left: 19%; transform: rotate(-12deg); border-radius: 10% 8% 9% 10%; background: linear-gradient(180deg,#c5bcb1 0 22%,#20201f 23% 86%,#9b928a 87% 100%); box-shadow: inset 0 0 0 2px #4c4640, var(--cream-shadow); }
-.dm-camera::before { content: ''; position: absolute; width: 29%; height: 14%; top: -10%; left: 30%; background: #44413c; border-radius: 5px 5px 0 0; }
-.dm-camera i { display: block; position: absolute; width: 51%; aspect-ratio: 1; top: 16%; left: 39%; border-radius: 50%; background: radial-gradient(circle at 43% 35%, #6d756b 0 5%, #283b3b 18%, #12171a 29%, #242323 36%, #807566 38%, #232321 42%, #111 58%, #55504a 60%, #171717 66%); box-shadow: 4px 6px 9px #0008; }
+.dm-art > span, .dm-camera { pointer-events: none; }
+.dm-camera {
+  position: absolute;
+  width: 68%;
+  top: 1%;
+  left: 16%;
+  transform: rotate(-9deg);
+  filter: drop-shadow(0 14px 16px #70503350);
+}
+.dm-polaroid {
+  position: absolute;
+  z-index: 1;
+  top: var(--top);
+  left: var(--left);
+  display: grid;
+  width: 32%;
+  padding: 2% 2% 1%;
+  background: #fff;
+  border: 1px solid #e5e0d8;
+  box-shadow: var(--cream-shadow);
+  text-decoration: none;
+  transform: rotate(var(--tilt));
+  transition: transform 180ms ease-out;
+}
+.dm-polaroid-neuro { --top: 53%; --left: 1%; --tilt: -12deg; }
+.dm-polaroid-bench { --top: 58%; --left: 34%; --tilt: 6deg; }
+.dm-polaroid-money { --top: 47%; --left: 67%; --tilt: 13deg; }
+.dm-polaroid-image {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.25;
+  object-fit: contain;
+  overflow: hidden;
+  font-size: clamp(.88rem, 2.5vw, 2rem);
+  font-weight: 900;
+  line-height: .9;
+  text-align: center;
+}
+.dm-polaroid-caption {
+  padding-block: .35em;
+  font-size: clamp(.875rem, 1.1vw, 1rem);
+  font-weight: 750;
+  line-height: 1.1;
+  text-align: center;
+}
+.dm-polaroid:focus-visible {
+  z-index: 3;
+  transform: rotate(0deg) scale(1.14);
+}
+@media (hover: hover) {
+  .dm-polaroid:hover {
+    z-index: 4;
+    transform: rotate(0deg) scale(1.14);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-polaroid { transition: none; }
+}
 .dm-spark { top: 1%; right: -6%; font-size: clamp(30px,5vw,82px); line-height: 1; }
 .dm-spark-small { left: 1%; top: 8%; font-size: clamp(24px,4vw,54px); transform: rotate(-12deg); }
 .dm-section { width: min(100% - clamp(40px, 12vw, 180px), 1240px); margin-inline: auto; padding: clamp(36px, 6vw, 88px) 0; border-top: 1px solid #dedbd5; scroll-margin-top: 85px; }
@@ -99,6 +150,45 @@
   height: auto;
   border-radius: 12px;
   box-shadow: var(--cream-shadow);
+}
+.dm-case-study .dm-hero-with-banner {
+  gap: clamp(28px, 5vw, 56px);
+  overflow: visible;
+}
+.dm-case-banner {
+  width: min(77%, 360px);
+  margin-inline: auto;
+  padding: min(4vw, 22px) min(4vw, 22px) min(8vw, 45px);
+  background: #fff;
+  border: 1px solid #e9e3da;
+  box-shadow: 0 20px 42px #40322026, 0 4px 12px #40322012;
+  transform: rotate(8deg);
+}
+.dm-case-banner .dm-polaroid-image {
+  aspect-ratio: 1.1;
+  font-size: clamp(1.5rem, 3.6vw, 3.5rem);
+}
+.dm-case-banner img.dm-polaroid-image {
+  height: auto;
+}
+@media (min-width: 900px) {
+  .dm-case-study .dm-hero-with-banner {
+    width: min(100% - clamp(40px, 12vw, 180px), 1240px);
+    padding-inline: 0 36%;
+    padding-block: clamp(72px, 7vw, 110px);
+  }
+  .dm-case-study .dm-hero-with-banner h1 {
+    font-size: clamp(48px, 6.6vw, 104px);
+  }
+  .dm-case-banner {
+    position: absolute;
+    top: 6%;
+    right: 1%;
+    width: clamp(250px, 28%, 360px);
+  }
+  .dm-hero-with-banner + .dm-section > :is(h2, p) {
+    max-width: 60%;
+  }
 }
 .dm-case-study .dm-artifact-link {
   font-weight: 700;
