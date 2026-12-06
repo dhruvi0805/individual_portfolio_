@@ -1,0 +1,134 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import neuroImage from '../../case-studies/neuronet-menu.png'
+import { mountFilmReel } from './film-reel'
+
+const projects = [
+  { title: 'NeuroNet', caption: 'Interaction design · Playable prototype', slug: 'neuronet', src: neuroImage, color: '#30234c' },
+  { title: 'Bench & Bolt', caption: 'Systems design · Bike repair inquiry workflow', slug: 'bench-and-bolt', color: '#F4B83F' },
+  { title: 'Funny Money', caption: 'UX research · SIGCHI Design Jam winner', slug: 'funny-money', color: '#F2A6C0' },
+].map((project) => ({
+  ...project,
+  href: './case-studies/' + project.slug + '.html',
+}))
+
+const band = ref<HTMLDivElement>()
+const canvas = ref<HTMLCanvasElement>()
+const fallback = ref<HTMLDivElement>()
+const current = ref(0)
+const ready = ref(false)
+const paused = ref(false)
+const active = computed(() => projects[current.value])
+let cleanup: (() => void) | undefined
+let motion: MediaQueryList | undefined
+
+function updateStaticCaption() {
+  const track = fallback.value
+  if (!track) return
+  const bounds = track.getBoundingClientRect()
+  const center = bounds.left + bounds.width / 2
+  let distance = Infinity
+  Array.from(track.children).forEach((frame, index) => {
+    const rect = frame.getBoundingClientRect()
+    const offset = Math.abs(rect.left + rect.width / 2 - center)
+    if (offset >= distance) return
+    distance = offset
+    current.value = index
+  })
+}
+
+let staticResize: ResizeObserver | undefined
+watch(fallback, (track) => {
+  staticResize?.disconnect()
+  if (!track) return
+  staticResize = new ResizeObserver(updateStaticCaption)
+  staticResize.observe(track)
+  updateStaticCaption()
+}, { flush: 'post' })
+
+function start() {
+  cleanup?.()
+  cleanup = undefined
+  ready.value = false
+  updateStaticCaption()
+  if (!band.value || !canvas.value || motion?.matches) return
+  cleanup = mountFilmReel(
+    band.value, canvas.value, projects,
+    (index) => { current.value = index },
+    (value) => {
+      if (value) current.value = 0
+      ready.value = value
+    },
+    () => paused.value,
+  )
+}
+
+onMounted(() => {
+  motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motion.addEventListener('change', start)
+  start()
+})
+onUnmounted(() => {
+  staticResize?.disconnect()
+  motion?.removeEventListener('change', start)
+  cleanup?.()
+})
+</script>
+
+<template>
+  <section class="project-film" aria-label="Featured projects">
+    <div ref="band" class="project-film-band" :class="{ 'is-ready': ready }" @filmrestore="start">
+      <canvas ref="canvas" aria-hidden="true"></canvas>
+      <div v-if="!ready" ref="fallback" class="project-film-fallback" @scroll.passive="updateStaticCaption">
+        <a v-for="project in projects" :key="project.slug" :href="project.href" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame">
+          <img v-if="project.src" :src="project.src" alt="">
+          <span v-else :style="{ backgroundColor: project.color }">{{ project.title }}</span>
+        </a>
+      </div>
+    </div>
+    <div class="project-film-details">
+      <div class="project-film-caption">
+        <strong>{{ active.title }}</strong>
+        <span>{{ active.caption }}</span>
+      </div>
+      <div class="project-film-controls">
+        <a v-for="project in projects" :key="project.slug" :href="project.href">{{ project.title }} <span aria-hidden="true">↗</span></a>
+        <button v-if="ready" type="button" @click="paused = !paused">{{ paused ? 'Play reel' : 'Pause reel' }}</button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.project-film { position: absolute; inset: 0; min-width: 0; text-align: center; pointer-events: none; }
+.project-film-band { position: absolute; inset: calc(var(--dm-strip-center) - var(--dm-half-strip)) 0 auto; isolation: isolate; height: var(--dm-strip-height); pointer-events: auto; }
+.project-film-band.is-ready { cursor: grab; touch-action: pan-y; user-select: none; }
+.project-film-band[data-dragging].is-ready { cursor: grabbing; }
+.project-film-band[data-over].is-ready:not([data-dragging]) { cursor: pointer; }
+canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; height: calc(var(--dm-strip-opening) * 1.9); opacity: 0; pointer-events: none; }
+.is-ready canvas { opacity: 1; }
+.project-film-fallback { display: flex; position: relative; align-items: center; justify-content: safe center; overflow-x: auto; height: 100%; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.project-film-frame {
+  flex: 0 0 calc(var(--dm-strip-height) * .98);
+  height: 100%;
+  align-content: center;
+  scroll-snap-align: center;
+  display: grid;
+  padding: 22px 9px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8px, #F7F5F0 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, #F7F5F0 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
+    #121212;
+  text-decoration: none;
+}
+.project-film-frame > * { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
+.project-film-frame > span { display: grid; place-items: center; font-size: clamp(1.25rem, 3vw, 2rem); font-weight: 900; }
+.project-film-frame:focus-visible { outline-offset: -4px; }
+.project-film-details { position: absolute; inset: calc(var(--dm-strip-center) + var(--dm-half-strip) + clamp(26px, 4vh, 45px)) 0 auto; }
+.project-film-caption { display: grid; gap: 4px; margin-inline: 16px; }
+.project-film-caption strong { font-size: clamp(1.25rem, 2.1vw, 1.9rem); line-height: 1.2; letter-spacing: -.04em; }
+.project-film-caption > span { font-size: .9rem; color: #54504a; }
+.project-film-controls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 12px 12px 0; pointer-events: auto; font-size: .84rem; }
+.project-film-controls :is(a, button) { padding: 5px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.project-film-controls button:focus-visible { outline: 3px solid #344b96; outline-offset: 2px; }
+</style>

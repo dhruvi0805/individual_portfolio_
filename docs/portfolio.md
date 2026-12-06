@@ -4,10 +4,22 @@ layout: false
 description: Selected work in UX research, product design, and operations by Dhruvi Malusare.
 ---
 
-<div class="dm-portfolio" id="top">
+<script setup>
+import { ref } from 'vue'
+import FilmReel from './.vitepress/theme/FilmReel.vue'
+const entranceSkipped = ref(false)
+function revealOnKeyboardFocus(event) {
+  if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+    entranceSkipped.value = true
+  }
+}
+</script>
+
+<div class="dm-portfolio dm-film-portfolio" :class="{ 'dm-entrance-skipped': entranceSkipped }" id="top" @focusin="revealOnKeyboardFocus">
+  <div class="dm-studio-blackout" aria-hidden="true"></div>
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
-    <a class="dm-logo" href="#top" aria-label="Dhruvi Malusare, back to top">d.</a>
+    <a class="dm-logo" href="#top" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
     <nav class="dm-nav" aria-label="Portfolio navigation">
       <a href="#selected-work">Projects</a>
       <a href="#resume-draft">Résumé</a>
@@ -15,31 +27,14 @@ description: Selected work in UX research, product design, and operations by Dhr
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
-    <section class="dm-hero" aria-labelledby="dm-name">
+    <section class="dm-hero dm-hero-film" aria-labelledby="dm-name">
       <div class="dm-intro">
-        <h1 id="dm-name"><span>Dhruvi</span><br>Malusare</h1>
-        <p>UX researcher and<br> product designer.</p>
-        <a class="dm-cta" href="#selected-work"><span aria-hidden="true">↗</span> See my work</a>
+        <div class="dm-intro-copy">
+          <h1 id="dm-name">Dhruvi Malusare</h1>
+          <p>UX researcher and product designer.</p>
+        </div>
       </div>
-      <div class="dm-art">
-        <span class="dm-ribbon" aria-hidden="true"></span>
-        <span class="dm-record" aria-hidden="true"></span>
-        <img class="dm-camera" src="/images/hero-camera.webp" alt="" fetchpriority="high">
-        <span class="dm-spark" aria-hidden="true">✦</span>
-        <span class="dm-spark dm-spark-small" aria-hidden="true">✧</span>
-        <a class="dm-polaroid dm-polaroid-neuro" href="./case-studies/neuronet.html">
-          <img class="dm-polaroid-image dm-neuro" src="./case-studies/neuronet-menu.png" alt="">
-          <span class="dm-polaroid-caption">NeuroNet</span>
-        </a>
-        <a class="dm-polaroid dm-polaroid-bench" href="./case-studies/bench-and-bolt.html">
-          <span class="dm-polaroid-image dm-bench" aria-hidden="true"><span>Bench<br>&amp; Bolt</span></span>
-          <span class="dm-polaroid-caption">Bench &amp; Bolt</span>
-        </a>
-        <a class="dm-polaroid dm-polaroid-money" href="./case-studies/funny-money.html">
-          <span class="dm-polaroid-image dm-money" aria-hidden="true"><span>Funny<br>Money</span></span>
-          <span class="dm-polaroid-caption">Funny Money</span>
-        </a>
-      </div>
+      <FilmReel />
     </section>
     <section class="dm-section" id="about-me" aria-labelledby="dm-about">
       <h2 id="dm-about">About Me</h2>
