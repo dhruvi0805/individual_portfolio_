@@ -79,3 +79,18 @@ test('the rendered reel accepts a frame click or tap', async ({ page, isMobile }
   else await page.mouse.click(x, y)
   await expect(page.getByRole('region', { name: 'Selected case study' }).getByRole('heading', { level: 2, name: /^(NeuroNet|Bench & Bolt|DopaMenu|Funny Money)$/ })).toBeVisible()
 })
+
+test('the inline NeuroNet button performs a full navigation to the game', async ({ page, isMobile }) => {
+  const gameUrl = 'https://dhruvi0805.github.io/IS218_Game/play/'
+  await page.route(gameUrl, route => route.fulfill({ contentType: 'text/html', body: '<h1>NeuroNet game</h1>' }))
+  await page.goto('portfolio.html')
+  await page.getByRole('button', { name: 'NeuroNet', exact: true }).press('Enter')
+  const play = page.getByRole('region', { name: 'Selected case study' }).getByRole('link', { name: 'Play NeuroNet' })
+  await expect(play).toHaveAttribute('target', '_self')
+  const response = page.waitForResponse(r => r.url() === gameUrl && r.request().isNavigationRequest())
+  if (isMobile) await play.tap()
+  else await play.click()
+  expect((await response).ok()).toBe(true)
+  await expect(page).toHaveURL(gameUrl)
+  await expect(page.getByRole('heading', { name: 'NeuroNet game' })).toBeVisible()
+})
