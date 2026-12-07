@@ -148,7 +148,7 @@ function revealOnKeyboardFocus(event) {
         </article>
         <article class="dm-project">
           <img class="dm-project-image" src="./case-studies/bench-and-bolt-logo.webp" alt="" loading="lazy">
-          <div class="dm-project-body"><h3>Bench &amp; Bolt</h3><p class="dm-meta">Systems design · Team project in progress</p><p>Our team is designing a workflow for bike-repair inquiries. I defined how requests move from intake to a coordinator’s queue, including the information captured and the rules for status changes.</p><a href="./case-studies/bench-and-bolt.html">Read the Bench &amp; Bolt case study</a> · <a href="https://github.com/apink634/is218-bench-bolt/pull/4">View my contribution ↗</a></div>
+          <div class="dm-project-body"><h3>Bench &amp; Bolt</h3><p class="dm-meta">Systems design · Working prototype</p><p>A bike repair tracker that connects rider intake, the shop queue, and completed-job earnings. I defined the inquiry rules and built the staff workflow and earnings overview.</p><a href="./case-studies/bench-and-bolt.html">Read the Bench &amp; Bolt case study</a> · <a href="https://github.com/apink634/is218-bench-bolt/pull/4">View my contribution ↗</a></div>
         </article>
         <article class="dm-project">
           <img class="dm-project-image" src="./case-studies/dopamenu.webp" alt="" loading="lazy">
