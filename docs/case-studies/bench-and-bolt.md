@@ -20,7 +20,7 @@ description: Dhruvi Malusare’s contribution to the inquiry workflow for Bench 
         <p class="dm-meta">Systems design · Team project in progress</p>
         <h1>Bench &amp; Bolt</h1>
       </div>
-      <div class="dm-case-banner" aria-hidden="true"><div class="dm-polaroid-image dm-bench"><span>Bench<br>&amp; Bolt</span></div></div>
+      <div class="dm-case-banner"><img class="dm-polaroid-image" src="./bench-and-bolt-logo.webp" width="600" height="400" alt="Bench &amp; Bolts Repair Workshop wordmark beside an orange wrench icon."></div>
     </header>
     <section class="dm-section" aria-labelledby="case-section-1">
       <h2 id="case-section-1">The problem</h2>

@@ -21,7 +21,7 @@ description: How Dhruvi Malusare built the playable pattern-recognition prototyp
         <h1>NeuroNet</h1>
       </div>
       <div class="dm-case-banner">
-        <img class="dm-polaroid-image dm-neuro" src="./neuronet-menu.png" width="1272" height="813" alt="NeuroNet activity menu with Pattern Recognition highlighted as playable and the other nine categories marked unavailable.">
+        <img class="dm-polaroid-image" src="./neuronet-brain.webp" width="1916" height="832" alt="NeuroNet Brain Skills Map showing a color-coded brain with Memory selected in the limbic system.">
       </div>
     </header>
     <section class="dm-section" aria-labelledby="case-section-1">
@@ -34,7 +34,7 @@ description: How Dhruvi Malusare built the playable pattern-recognition prototyp
     </section>
     <section class="dm-section" aria-labelledby="case-section-3">
       <h2 id="case-section-3">Prototype artifact</h2>
-      <p>The activity menu shows the scope of the prototype before players enter the five-question game.</p>
+      <p>The Brain Skills Map organizes activities by brain region. In the preview above, selecting the limbic system reveals Memory.</p>
       <p><a class="dm-artifact-link" href="https://dhruvi0805.github.io/IS218_Game/play/">Play NeuroNet</a></p>
     </section>
   </main>

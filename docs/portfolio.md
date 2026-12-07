@@ -5,9 +5,41 @@ description: Selected work in UX research, product design, and operations by Dhr
 ---
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import FilmReel from './.vitepress/theme/FilmReel.vue'
 const entranceSkipped = ref(false)
+const activeSection = ref('selected-work')
+const nav = ref(null)
+let stopTracking
+
+onMounted(() => {
+  const resume = document.getElementById('resume-draft')
+  const contact = document.getElementById('contact')
+  let frame = 0
+
+  function update() {
+    frame = 0
+    const viewport = document.documentElement
+    const threshold = Math.max(96, (nav.value?.getBoundingClientRect().bottom ?? 0) + 24)
+    const atBottom = window.scrollY > 0 && window.scrollY + viewport.clientHeight >= viewport.scrollHeight - 2
+    if (contact.getBoundingClientRect().top <= threshold || atBottom) activeSection.value = 'contact'
+    else if (resume.getBoundingClientRect().top <= threshold) activeSection.value = 'resume-draft'
+    else activeSection.value = 'selected-work'
+  }
+
+  function scheduleUpdate() {
+    if (!frame) frame = requestAnimationFrame(update)
+  }
+
+  const events = ['scroll', 'resize', 'hashchange', 'popstate', 'pageshow']
+  events.forEach(event => window.addEventListener(event, scheduleUpdate, { passive: true }))
+  scheduleUpdate()
+  stopTracking = () => {
+    cancelAnimationFrame(frame)
+    events.forEach(event => window.removeEventListener(event, scheduleUpdate))
+  }
+})
+onUnmounted(() => stopTracking?.())
 function revealOnKeyboardFocus(event) {
   if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
     entranceSkipped.value = true
@@ -20,10 +52,10 @@ function revealOnKeyboardFocus(event) {
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
     <a class="dm-logo" href="#top" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
-    <nav class="dm-nav" aria-label="Portfolio navigation">
-      <a href="#selected-work">Projects</a>
-      <a href="#resume-draft">Résumé</a>
-      <a href="#contact">Contact</a>
+    <nav ref="nav" class="dm-nav" aria-label="Portfolio navigation">
+      <a href="#selected-work" :aria-current="activeSection === 'selected-work' ? 'location' : undefined">Projects</a>
+      <a href="#resume-draft" :aria-current="activeSection === 'resume-draft' ? 'location' : undefined">Résumé</a>
+      <a href="#contact" :aria-current="activeSection === 'contact' ? 'location' : undefined">Contact</a>
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
@@ -54,16 +86,16 @@ function revealOnKeyboardFocus(event) {
       <h2 id="dm-projects">Selected work</h2>
       <div class="dm-projects">
         <article class="dm-project">
-          <div class="dm-cover dm-neuro" aria-hidden="true"><span>2 / 4 / 8 / 16</span></div>
+          <img class="dm-project-image" src="./case-studies/neuronet-brain.webp" alt="" loading="lazy">
           <div class="dm-project-body"><h3>NeuroNet</h3><p class="dm-meta">Interaction design · Playable prototype</p><p>A five-question pattern game I built to explore immediate feedback and visible progress. Players see the rule after answering, and scores are saved in the current browser.</p><a href="./case-studies/neuronet.html">Read the NeuroNet case study</a> · <a href="https://dhruvi0805.github.io/IS218_Game/play/" target="_blank" rel="noopener" aria-label="Play NeuroNet (opens in a new tab)">Play NeuroNet ↗</a></div>
         </article>
         <article class="dm-project">
-          <div class="dm-cover dm-bench" aria-hidden="true"><span>Bench<br>&amp; Bolt</span></div>
+          <img class="dm-project-image" src="./case-studies/bench-and-bolt-logo.webp" alt="" loading="lazy">
           <div class="dm-project-body"><h3>Bench &amp; Bolt</h3><p class="dm-meta">Systems design · Team project in progress</p><p>Our team is designing a workflow for bike-repair inquiries. I defined how requests move from intake to a coordinator’s queue, including the information captured and the rules for status changes.</p><a href="./case-studies/bench-and-bolt.html">Read the Bench &amp; Bolt case study</a> · <a href="https://github.com/apink634/is218-bench-bolt/pull/4">View my contribution ↗</a></div>
         </article>
         <article class="dm-project">
-          <div class="dm-cover dm-money" aria-hidden="true"><span>Funny<br>Money</span></div>
-          <div class="dm-project-body"><h3>Funny Money</h3><p class="dm-meta">UX research · First place, SIGCHI Design Jam</p><p>I used surveys and interviews to inform a Figma prototype that helps students discover activities within their budget and track what they spend.</p><a href="./case-studies/funny-money.html">Read the Funny Money case study</a></div>
+          <img class="dm-project-image" src="./case-studies/dopamenu.webp" alt="" loading="lazy">
+          <div class="dm-project-body"><h3>DopaMenu</h3><p class="dm-meta">Activity discovery · Vending machine interface</p><p>A vending machine interface for discovering activities. Each shelf item offers a different idea, with details such as cost and time shown in the preview panel.</p><a href="./case-studies/dopamenu.html">Read the DopaMenu case study</a></div>
         </article>
       </div>
     </section>

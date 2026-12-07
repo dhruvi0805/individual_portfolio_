@@ -64,7 +64,6 @@ export function mountFilmReel(
   items: ReelItem[],
   setCurrent: (index: number) => void,
   setReady: (ready: boolean) => void,
-  isPaused: () => boolean,
 ) {
   const gl = el.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -142,13 +141,13 @@ export function mountFilmReel(
   let unit = 1;
   let time = 0;
   let vel = 0;
-  let hover = -1;
   let shown = -1;
 
   // The roll's offset in px, and its speed in px per 60th of a second (drags and throws feel the same at any refresh rate).
   let x = 0;
   let v = 0;
-  let hovered = false;
+  let drift = 0;
+  let pointer: PointerEvent | null = null;
   let moved = false;
   let drag: { start: number; x: number; last: number; t: number } | null = null;
 
@@ -157,13 +156,17 @@ export function mountFilmReel(
     const rect = el.getBoundingClientRect();
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
-    el.width = Math.round(width * dpr);
-    el.height = Math.round(height * dpr);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (el.width !== pixelWidth) el.width = pixelWidth;
+    if (el.height !== pixelHeight) el.height = pixelHeight;
     // Preserve the centered frame when the viewport changes size.
     const offset = unit === 1 ? 0 : x / unit;
     stripH = host.getBoundingClientRect().height;
     unit = stripH * CELL;
-    x = offset * unit;
+    const resizedX = offset * unit;
+    if (drag) drag.x += resizedX - x;
+    x = resizedX;
   };
   const ro = new ResizeObserver(resize);
   ro.observe(host);
@@ -249,19 +252,26 @@ export function mountFilmReel(
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     const k = dt * 60;
+    const autoplay = loaded && !drag;
+    const targetDrift = autoplay ? -24 : 0;
+    const driftResponse = 1 - Math.exp(-dt * 9);
+    drift += (targetDrift - drift) * driftResponse;
     if (!drag) {
-      if (isPaused()) v = 0;
-      x += v * k;
-      v *= 0.94 ** k;
+      const friction = 0.94 ** k;
+      x += v * (1 - friction) / -Math.log(0.94) + drift * dt;
+      v *= friction;
       if (Math.abs(v) < 0.02) v = 0;
-      if (loaded && !hovered && !isPaused() && v === 0) x -= 24 * dt;
     }
-    if (loaded && !isPaused() && !hovered) time += dt;
-    x = mod(x + unit * n / 2, unit * n) - unit * n / 2;
+    if (loaded) time += dt * Math.min(1, Math.abs(drift) / 24);
     vel += (Math.max(-10, Math.min(10, v)) - vel) * (1 - 0.88 ** k);
     for (let s = 0; s < slots; s++) along[s] = centre(s);
-    // The bump glides to the frame under the pointer (or the focused one) and rises; with neither it settles.
-    const target = hover;
+    // A stationary mouse highlights whichever frame has scrolled under it.
+    let target = -1;
+    if (loaded && pointer && !drag) {
+      const p = local(pointer);
+      target = pick(p.x, p.y);
+    }
+    host.toggleAttribute("data-over", target >= 0);
     if (target >= 0) {
       bumpS = bump < 0.02 ? along[target] : bumpS + (along[target] - bumpS) * (1 - 0.8 ** k);
       bump += (1 - bump) * (1 - 0.9 ** k);
@@ -278,12 +288,19 @@ export function mountFilmReel(
   const run = () => {
     if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
   };
+  const updatePlayback = () => {
+    if (!onScreen || document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
+    } else run();
+  };
   const io = new IntersectionObserver(([e]) => {
     onScreen = e.isIntersecting;
-    run();
+    updatePlayback();
   });
-  io.observe(el);
-  document.addEventListener("visibilitychange", run);
+  io.observe(host);
+  document.addEventListener("visibilitychange", updatePlayback);
 
   // Draws every item's film (base, holes, edge printing, photo) into its texture, then fades the reel in.
   let stopped = false;
@@ -375,15 +392,8 @@ export function mountFilmReel(
     v = 0;
   };
   const move = (e: PointerEvent) => {
-    if (!drag) {
-      if (hovered && e.pointerType === "mouse") {
-        const p = local(e);
-        hover = pick(p.x, p.y);
-        if (hover >= 0) host.dataset.over = "";
-        else delete host.dataset.over;
-      }
-      return;
-    }
+    if (pointer && e.pointerType === "mouse") pointer = e;
+    if (!drag || !e.isPrimary) return;
     const dx = e.clientX - drag.start;
     if (Math.abs(dx) > 6 && !moved) {
       moved = true;
@@ -392,16 +402,19 @@ export function mountFilmReel(
         host.setPointerCapture(e.pointerId);
       } catch {}
       host.dataset.dragging = "";
-      hover = -1;
     }
+    if (!moved) return;
     const now = performance.now();
-    v = ((e.clientX - drag.last) / Math.max(now - drag.t, 1)) * 16;
+    const elapsed = Math.max(now - drag.t, 1);
+    const speed = ((e.clientX - drag.last) / elapsed) * 16;
+    v += (Math.max(-40, Math.min(40, speed)) - v) * (1 - Math.exp(-elapsed / 28));
     drag.last = e.clientX;
     drag.t = now;
     x = drag.x + dx;
   };
-  const up = () => {
-    if (drag && performance.now() - drag.t > 80) v = 0;
+  const up = (e: PointerEvent) => {
+    if (!e.isPrimary || !drag) return;
+    if (e.type === "pointercancel" || performance.now() - drag.t > 80) v = 0;
     drag = null;
     delete host.dataset.dragging;
   };
@@ -415,12 +428,13 @@ export function mountFilmReel(
   const wheel = (e: WheelEvent) => {
     if (!loaded || gl.isContextLost() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
-    v -= e.deltaX * 0.08;
+    v = Math.max(-40, Math.min(40, v - e.deltaX * 0.08));
   };
-  const enter = () => (hovered = true);
+  const enter = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") pointer = e;
+  };
   const leave = () => {
-    hovered = false;
-    hover = -1;
+    pointer = null;
     delete host.dataset.over;
   };
 
@@ -442,7 +456,7 @@ export function mountFilmReel(
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();
-    document.removeEventListener("visibilitychange", run);
+    document.removeEventListener("visibilitychange", updatePlayback);
     el.removeEventListener("webglcontextlost", onLost);
     el.removeEventListener("webglcontextrestored", onRestored);
     host.removeEventListener("pointerdown", down);
@@ -456,7 +470,6 @@ export function mountFilmReel(
     textures.forEach((t) => gl.deleteTexture(t));
     gl.deleteVertexArray(vao);
     gl.deleteBuffer(buffer);
-    gl.deleteVertexArray(vao);
     gl.deleteProgram(program);
   };
 }

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import neuroImage from '../../case-studies/neuronet-menu.png'
+import neuroImage from '../../case-studies/neuronet-brain.webp'
+import benchImage from '../../case-studies/bench-and-bolt-logo.webp'
+import dopaImage from '../../case-studies/dopamenu.webp'
 import { mountFilmReel } from './film-reel'
 
 const projects = [
   { title: 'NeuroNet', caption: 'Interaction design · Playable prototype', slug: 'neuronet', src: neuroImage, color: '#30234c' },
-  { title: 'Bench & Bolt', caption: 'Systems design · Bike repair inquiry workflow', slug: 'bench-and-bolt', color: '#F4B83F' },
-  { title: 'Funny Money', caption: 'UX research · SIGCHI Design Jam winner', slug: 'funny-money', color: '#F2A6C0' },
+  { title: 'Bench & Bolt', caption: 'Systems design · Bike repair inquiry workflow', slug: 'bench-and-bolt', src: benchImage, color: '#201C19' },
+  { title: 'DopaMenu', caption: 'Activity discovery · Vending machine interface', slug: 'dopamenu', src: dopaImage, color: '#DFE5D9' },
 ].map((project) => ({
   ...project,
   href: './case-studies/' + project.slug + '.html',
@@ -17,7 +19,6 @@ const canvas = ref<HTMLCanvasElement>()
 const fallback = ref<HTMLDivElement>()
 const current = ref(0)
 const ready = ref(false)
-const paused = ref(false)
 const active = computed(() => projects[current.value])
 let cleanup: (() => void) | undefined
 let motion: MediaQueryList | undefined
@@ -59,7 +60,6 @@ function start() {
       if (value) current.value = 0
       ready.value = value
     },
-    () => paused.value,
   )
 }
 
@@ -93,7 +93,6 @@ onUnmounted(() => {
       </div>
       <div class="project-film-controls">
         <a v-for="project in projects" :key="project.slug" :href="project.href">{{ project.title }} <span aria-hidden="true">↗</span></a>
-        <button v-if="ready" type="button" @click="paused = !paused">{{ paused ? 'Play reel' : 'Pause reel' }}</button>
       </div>
     </div>
   </section>
@@ -107,6 +106,7 @@ onUnmounted(() => {
 .project-film-band[data-over].is-ready:not([data-dragging]) { cursor: pointer; }
 canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; height: calc(var(--dm-strip-opening) * 1.9); opacity: 0; pointer-events: none; }
 .is-ready canvas { opacity: 1; }
+.is-ready canvas, .project-film-fallback { filter: drop-shadow(0 10px 11px rgb(35 27 18 / 14%)); }
 .project-film-fallback { display: flex; position: relative; align-items: center; justify-content: safe center; overflow-x: auto; height: 100%; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .project-film-frame {
   flex: 0 0 calc(var(--dm-strip-height) * .98);
@@ -116,8 +116,8 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
   display: grid;
   padding: 22px 9px;
   background:
-    repeating-linear-gradient(90deg, transparent 0 8px, #F7F5F0 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 8px, #F7F5F0 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-paper) 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-paper) 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
     #121212;
   text-decoration: none;
 }
@@ -129,6 +129,5 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
 .project-film-caption strong { font-size: clamp(1.25rem, 2.1vw, 1.9rem); line-height: 1.2; letter-spacing: -.04em; }
 .project-film-caption > span { font-size: .9rem; color: #54504a; }
 .project-film-controls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 12px 12px 0; pointer-events: auto; font-size: .84rem; }
-.project-film-controls :is(a, button) { padding: 5px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
-.project-film-controls button:focus-visible { outline: 3px solid #344b96; outline-offset: 2px; }
+.project-film-controls a { padding: 5px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 </style>
