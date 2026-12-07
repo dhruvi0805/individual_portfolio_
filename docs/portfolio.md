@@ -7,7 +7,7 @@ description: Selected work in UX research, product design, and operations by Dhr
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import FilmReel from './.vitepress/theme/FilmReel.vue'
-const entranceSkipped = ref(false)
+const entrance = ref('opening')
 const activeSection = ref('selected-work')
 const nav = ref(null)
 let stopTracking
@@ -40,15 +40,17 @@ onMounted(() => {
   }
 })
 onUnmounted(() => stopTracking?.())
+function finishEntrance(animate) {
+  if (entrance.value === 'opening') entrance.value = animate ? 'settling' : 'skipped'
+}
 function revealOnKeyboardFocus(event) {
   if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
-    entranceSkipped.value = true
+    finishEntrance(false)
   }
 }
 </script>
 
-<div class="dm-portfolio dm-film-portfolio" :class="{ 'dm-entrance-skipped': entranceSkipped }" id="top" @focusin="revealOnKeyboardFocus">
-  <div class="dm-studio-blackout" aria-hidden="true"></div>
+<div class="dm-portfolio dm-film-portfolio" :class="`dm-hero-${entrance}`" id="top" @focusin="revealOnKeyboardFocus">
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
     <a class="dm-logo" href="#top" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
@@ -66,7 +68,7 @@ function revealOnKeyboardFocus(event) {
           <p>UX researcher and product designer.</p>
         </div>
       </div>
-      <FilmReel />
+      <FilmReel :skip-entrance="entrance !== 'opening'" @entrance-finished="finishEntrance" />
     </section>
     <section class="dm-section" id="about-me" aria-labelledby="dm-about">
       <h2 id="dm-about">About Me</h2>

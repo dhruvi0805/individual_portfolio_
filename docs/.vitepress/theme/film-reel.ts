@@ -3,6 +3,7 @@ const CELL = 0.98;
 const FRAME_H = 0.6;
 const FRAME_W = FRAME_H * 1.5;
 const HOLES = 8;
+const INTRO_SECONDS = 1.8;
 /** Half the camera's vertical field of view is 15°: one unit is one CSS pixel where the film is flat. */
 const FOCAL = 1 / Math.tan((15 * Math.PI) / 180);
 
@@ -24,9 +25,11 @@ uniform float uHoverS;
 uniform float uHover;
 out vec2 vUv;
 out float vShade;
+out float vS;
 void main() {
   vUv = vec2(aPos.x + 0.5, 0.5 - aPos.y);
   float S = uS + aPos.x * uU;
+  vS = S;
   float ly = aPos.y * uH;
   float n = S / (uW * 0.5);
   float a = uBend * (0.2 * n * abs(n) + 0.07 * sin(uTime * 0.45 + S * 0.0032)) + uVel * 0.006 * n;
@@ -46,9 +49,12 @@ const fragment = `#version 300 es
 precision highp float;
 in vec2 vUv;
 in float vShade;
+in float vS;
+uniform float uHead;
 uniform sampler2D uTex;
 out vec4 outColor;
 void main() {
+  if (vS < uHead) discard;
   vec4 c = texture(uTex, vUv);
   if (c.a < 0.5) discard;
   outColor = vec4(c.rgb * vShade, 1.0);
@@ -64,6 +70,8 @@ export function mountFilmReel(
   items: ReelItem[],
   setCurrent: (index: number) => void,
   setReady: (ready: boolean) => void,
+  skipEntrance: () => boolean,
+  finishEntrance: () => void,
 ) {
   const gl = el.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -135,6 +143,7 @@ export function mountFilmReel(
   let bumpS = 0;
   let bump = 0;
   let loaded = false;
+  let intro: number | null = null;
   let width = 1;
   let height = 1;
   let stripH = 1;
@@ -171,9 +180,11 @@ export function mountFilmReel(
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
-  const centre = (k: number) => {
+  const introPull = (elapsed: number) => width * 1.8 * (1 - elapsed / INTRO_SECONDS) ** 3;
+
+  const centre = (k: number, pull: number) => {
     const loop = unit * slots;
-    return mod(k * unit + x + loop / 2, loop) - loop / 2;
+    return mod(k * unit + x + pull + loop / 2, loop) - loop / 2;
   };
 
   // The bent position of a point on the film, projected to px from the canvas's top left (the shader's curve).
@@ -216,7 +227,7 @@ export function mountFilmReel(
     return best;
   };
 
-  const draw = () => {
+  const draw = (head: number) => {
     gl.viewport(0, 0, el.width, el.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -231,6 +242,7 @@ export function mountFilmReel(
     gl.uniform1f(u("uBend"), 1);
     gl.uniform1f(u("uHoverS"), bumpS);
     gl.uniform1f(u("uHover"), bump);
+    gl.uniform1f(u("uHead"), head);
     gl.uniform1i(u("uTex"), 0);
     gl.activeTexture(gl.TEXTURE0);
     // Furthest first, so frames curving away sit behind the ones in front.
@@ -252,7 +264,24 @@ export function mountFilmReel(
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     const k = dt * 60;
-    const autoplay = loaded && !drag;
+    let pull = 0;
+    let pullVelocity = 0;
+    let entranceFinished = false;
+    if (intro !== null) {
+      if (skipEntrance()) {
+        intro = null;
+      } else {
+        const previousPull = introPull(intro);
+        intro = Math.min(INTRO_SECONDS, intro + dt);
+        pull = introPull(intro);
+        pullVelocity = k > 0 ? (pull - previousPull) / k : 0;
+        if (intro === INTRO_SECONDS) {
+          intro = null;
+          entranceFinished = true;
+        }
+      }
+    }
+    const autoplay = loaded && intro === null && !drag;
     const targetDrift = autoplay ? -24 : 0;
     const driftResponse = 1 - Math.exp(-dt * 9);
     drift += (targetDrift - drift) * driftResponse;
@@ -262,12 +291,12 @@ export function mountFilmReel(
       v *= friction;
       if (Math.abs(v) < 0.02) v = 0;
     }
-    if (loaded) time += dt * Math.min(1, Math.abs(drift) / 24);
-    vel += (Math.max(-10, Math.min(10, v)) - vel) * (1 - 0.88 ** k);
-    for (let s = 0; s < slots; s++) along[s] = centre(s);
+    if (loaded) time += intro !== null ? dt : dt * Math.min(1, Math.abs(drift) / 24);
+    vel += (Math.max(-10, Math.min(10, v + pullVelocity)) - vel) * (1 - 0.88 ** k);
+    for (let s = 0; s < slots; s++) along[s] = centre(s, pull);
     // A stationary mouse highlights whichever frame has scrolled under it.
     let target = -1;
-    if (loaded && pointer && !drag) {
+    if (loaded && intro === null && pointer && !drag) {
       const p = local(pointer);
       target = pick(p.x, p.y);
     }
@@ -276,7 +305,8 @@ export function mountFilmReel(
       bumpS = bump < 0.02 ? along[target] : bumpS + (along[target] - bumpS) * (1 - 0.8 ** k);
       bump += (1 - bump) * (1 - 0.9 ** k);
     } else bump += (0 - bump) * (1 - 0.88 ** k);
-    draw();
+    draw(intro === null ? -1e9 : pull - width * 1.2);
+    if (entranceFinished) finishEntrance();
     // The caption always follows the centered frame.
     let middle = 0;
     for (let s = 1; s < slots; s++) if (Math.abs(along[s]) < Math.abs(along[middle])) middle = s;
@@ -302,7 +332,7 @@ export function mountFilmReel(
   io.observe(host);
   document.addEventListener("visibilitychange", updatePlayback);
 
-  // Draws every item's film (base, holes, edge printing, photo) into its texture, then fades the reel in.
+  // Prepare the film textures before revealing the cut head.
   let stopped = false;
   const build = async () => {
     const mono = "monospace";
@@ -374,19 +404,20 @@ export function mountFilmReel(
         if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       }),
     );
-    if (!stopped) {
+    if (!stopped && !gl.isContextLost()) {
+      intro = skipEntrance() ? null : 0;
       loaded = true;
       setReady(true);
     }
   };
-  void build();
+  void build().catch(() => { if (!stopped) setReady(false); });
 
   const local = (e: PointerEvent | MouseEvent) => {
     const r = el.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const down = (e: PointerEvent) => {
-    if (!loaded || gl.isContextLost() || e.button !== 0 || !e.isPrimary) return;
+    if (!loaded || intro !== null || gl.isContextLost() || e.button !== 0 || !e.isPrimary) return;
     drag = { start: e.clientX, x, last: e.clientX, t: performance.now() };
     moved = false;
     v = 0;
@@ -419,14 +450,14 @@ export function mountFilmReel(
     delete host.dataset.dragging;
   };
   const click = (e: MouseEvent) => {
-    if (!loaded || gl.isContextLost() || moved) return;
+    if (!loaded || intro !== null || gl.isContextLost() || moved) return;
     const p = local(e);
     const k = pick(p.x, p.y);
     if (k >= 0) window.location.assign(items[k % n].href);
   };
   // Sideways swipes only; the page keeps its vertical scroll.
   const wheel = (e: WheelEvent) => {
-    if (!loaded || gl.isContextLost() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (!loaded || intro !== null || gl.isContextLost() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
     v = Math.max(-40, Math.min(40, v - e.deltaX * 0.08));
   };

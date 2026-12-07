@@ -5,6 +5,9 @@ import benchImage from '../../case-studies/bench-and-bolt-logo.webp'
 import dopaImage from '../../case-studies/dopamenu.webp'
 import { mountFilmReel } from './film-reel'
 
+const props = defineProps<{ skipEntrance: boolean }>()
+const emit = defineEmits<{ entranceFinished: [animate: boolean] }>()
+
 const projects = [
   { title: 'NeuroNet', caption: 'Interaction design · Playable prototype', slug: 'neuronet', src: neuroImage, color: '#30234c' },
   { title: 'Bench & Bolt', caption: 'Systems design · Bike repair inquiry workflow', slug: 'bench-and-bolt', src: benchImage, color: '#201C19' },
@@ -52,15 +55,22 @@ function start() {
   cleanup = undefined
   ready.value = false
   updateStaticCaption()
-  if (!band.value || !canvas.value || motion?.matches) return
+  if (!band.value || !canvas.value || motion?.matches) {
+    emit('entranceFinished', false)
+    return
+  }
   cleanup = mountFilmReel(
     band.value, canvas.value, projects,
     (index) => { current.value = index },
     (value) => {
       if (value) current.value = 0
       ready.value = value
+      if (!value) emit('entranceFinished', false)
     },
+    () => props.skipEntrance,
+    () => emit('entranceFinished', true),
   )
+  if (!cleanup) emit('entranceFinished', false)
 }
 
 onMounted(() => {
@@ -116,8 +126,8 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
   display: grid;
   padding: 22px 9px;
   background:
-    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-paper) 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-paper) 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-hero-background) 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-hero-background) 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
     #121212;
   text-decoration: none;
 }
@@ -127,7 +137,7 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
 .project-film-details { position: absolute; inset: calc(var(--dm-strip-center) + var(--dm-half-strip) + clamp(26px, 4vh, 45px)) 0 auto; }
 .project-film-caption { display: grid; gap: 4px; margin-inline: 16px; }
 .project-film-caption strong { font-size: clamp(1.25rem, 2.1vw, 1.9rem); line-height: 1.2; letter-spacing: -.04em; }
-.project-film-caption > span { font-size: .9rem; color: #54504a; }
+.project-film-caption > span { font-size: .9rem; color: inherit; }
 .project-film-controls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 12px 12px 0; pointer-events: auto; font-size: .84rem; }
 .project-film-controls a { padding: 5px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 </style>
