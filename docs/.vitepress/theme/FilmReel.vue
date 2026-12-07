@@ -3,10 +3,11 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import neuroImage from '../../case-studies/neuronet-brain.webp'
 import benchImage from '../../case-studies/bench-and-bolt-logo.webp'
 import dopaImage from '../../case-studies/dopamenu.webp'
-import { mountFilmReel } from './film-reel'
+import { FILM_BORDER_COLOR, FILM_BORDER_WIDTH, mountFilmReel } from './film-reel'
 
 const props = defineProps<{ skipEntrance: boolean }>()
 const emit = defineEmits<{ entranceFinished: [animate: boolean] }>()
+const fallbackBorder = FILM_BORDER_WIDTH + 'px solid ' + FILM_BORDER_COLOR
 
 const projects = [
   { title: 'NeuroNet', caption: 'Interaction design · Playable prototype', slug: 'neuronet', src: neuroImage, color: '#30234c' },
@@ -89,7 +90,7 @@ onUnmounted(() => {
   <section class="project-film" aria-label="Featured projects">
     <div ref="band" class="project-film-band" :class="{ 'is-ready': ready }" @filmrestore="start">
       <canvas ref="canvas" aria-hidden="true"></canvas>
-      <div v-if="!ready" ref="fallback" class="project-film-fallback" @scroll.passive="updateStaticCaption">
+      <div v-if="!ready" ref="fallback" class="project-film-fallback" :style="{ border: fallbackBorder, '--dm-film-border-color': FILM_BORDER_COLOR }" @scroll.passive="updateStaticCaption">
         <a v-for="project in projects" :key="project.slug" :href="project.href" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame">
           <img v-if="project.src" :src="project.src" alt="">
           <span v-else :style="{ backgroundColor: project.color }">{{ project.title }}</span>
@@ -126,8 +127,10 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
   display: grid;
   padding: 22px 9px;
   background:
-    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-hero-background) 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-hero-background) 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, var(--dm-hero-background) 9px 16px, transparent 16px 25px) top 7px left / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, var(--dm-hero-background) 9px 16px, transparent 16px 25px) bottom 7px left / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-film-border-color) 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-film-border-color) 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
     #121212;
   text-decoration: none;
 }

@@ -10,6 +10,8 @@ import FilmReel from './.vitepress/theme/FilmReel.vue'
 const entrance = ref('opening')
 const activeSection = ref('selected-work')
 const nav = ref(null)
+const hero = ref(null)
+const navOverHero = ref(true)
 let stopTracking
 
 onMounted(() => {
@@ -20,7 +22,11 @@ onMounted(() => {
   function update() {
     frame = 0
     const viewport = document.documentElement
-    const threshold = Math.max(96, (nav.value?.getBoundingClientRect().bottom ?? 0) + 24)
+    const navBounds = nav.value.getBoundingClientRect()
+    const heroBounds = hero.value.getBoundingClientRect()
+    const navCenter = navBounds.top + navBounds.height / 2
+    navOverHero.value = heroBounds.top <= navCenter && navCenter < heroBounds.bottom
+    const threshold = Math.max(96, navBounds.bottom + 24)
     const atBottom = window.scrollY > 0 && window.scrollY + viewport.clientHeight >= viewport.scrollHeight - 2
     if (contact.getBoundingClientRect().top <= threshold || atBottom) activeSection.value = 'contact'
     else if (resume.getBoundingClientRect().top <= threshold) activeSection.value = 'resume-draft'
@@ -54,14 +60,14 @@ function revealOnKeyboardFocus(event) {
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
     <a class="dm-logo" href="#top" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
-    <nav ref="nav" class="dm-nav" aria-label="Portfolio navigation">
+    <nav ref="nav" class="dm-nav" :class="{ 'dm-nav-over-hero': navOverHero }" aria-label="Portfolio navigation">
       <a href="#selected-work" :aria-current="activeSection === 'selected-work' ? 'location' : undefined">Projects</a>
       <a href="#resume-draft" :aria-current="activeSection === 'resume-draft' ? 'location' : undefined">Résumé</a>
       <a href="#contact" :aria-current="activeSection === 'contact' ? 'location' : undefined">Contact</a>
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
-    <section class="dm-hero dm-hero-film" aria-labelledby="dm-name">
+    <section ref="hero" class="dm-hero dm-hero-film" aria-labelledby="dm-name">
       <div class="dm-intro">
         <div class="dm-intro-copy">
           <h1 id="dm-name">Dhruvi Malusare</h1>

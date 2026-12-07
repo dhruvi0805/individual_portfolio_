@@ -4,6 +4,10 @@ const FRAME_H = 0.6;
 const FRAME_W = FRAME_H * 1.5;
 const HOLES = 8;
 const INTRO_SECONDS = 1.8;
+export const FILM_BORDER_WIDTH = 5 * 96 / (25.4 * 8);
+const FILM_BORDER_RGB = [215, 218, 128] as const;
+const FILM_BORDER_OPACITY = 0.1;
+export const FILM_BORDER_COLOR = `rgb(${FILM_BORDER_RGB.join(' ')} / ${FILM_BORDER_OPACITY})`;
 /** Half the camera's vertical field of view is 15°: one unit is one CSS pixel where the film is flat. */
 const FOCAL = 1 / Math.tan((15 * Math.PI) / 180);
 
@@ -51,11 +55,20 @@ in vec2 vUv;
 in float vShade;
 in float vS;
 uniform float uHead;
+uniform float uH;
+uniform float uBorderWidth;
+uniform vec3 uBorderColor;
 uniform sampler2D uTex;
 out vec4 outColor;
 void main() {
   if (vS < uHead) discard;
-  vec4 c = texture(uTex, vUv);
+  float inset = uBorderWidth / uH;
+  if (vUv.y < inset || vUv.y > 1.0 - inset || vS - uHead < uBorderWidth) {
+    outColor = vec4(uBorderColor * ${FILM_BORDER_OPACITY}, ${FILM_BORDER_OPACITY});
+    return;
+  }
+  vec2 filmUv = vec2(vUv.x, (vUv.y - inset) / (1.0 - 2.0 * inset));
+  vec4 c = texture(uTex, filmUv);
   if (c.a < 0.5) discard;
   outColor = vec4(c.rgb * vShade, 1.0);
 }`;
@@ -205,7 +218,7 @@ export function mountFilmReel(
   // The frame under a point, nearest the middle when two overlap, or -1.
   const pick = (px: number, py: number) => {
     const fw = stripH * FRAME_W;
-    const fh = stripH * FRAME_H;
+    const fh = (stripH - 2 * FILM_BORDER_WIDTH) * FRAME_H;
     let best = -1;
     for (let k = 0; k < slots; k++) {
       const s = along[k];
@@ -243,6 +256,8 @@ export function mountFilmReel(
     gl.uniform1f(u("uHoverS"), bumpS);
     gl.uniform1f(u("uHover"), bump);
     gl.uniform1f(u("uHead"), head);
+    gl.uniform1f(u("uBorderWidth"), FILM_BORDER_WIDTH);
+    gl.uniform3f(u("uBorderColor"), FILM_BORDER_RGB[0] / 255, FILM_BORDER_RGB[1] / 255, FILM_BORDER_RGB[2] / 255);
     gl.uniform1i(u("uTex"), 0);
     gl.activeTexture(gl.TEXTURE0);
     // Furthest first, so frames curving away sit behind the ones in front.
@@ -356,15 +371,23 @@ export function mountFilmReel(
         ctx.fillRect(0, 0, w, C);
         // Sprocket holes, cut right through.
         const pitch = w / HOLES;
-        ctx.globalCompositeOperation = "destination-out";
+        const rim = 3;
+        ctx.fillStyle = FILM_BORDER_COLOR;
         for (let k = 0; k < HOLES; k++) {
           for (const y of [C * 0.025, C * (1 - 0.025 - 0.055)]) {
+            const left = k * pitch + pitch * 0.3;
+            const holeWidth = pitch * 0.4;
+            const holeHeight = C * 0.055;
             ctx.beginPath();
-            ctx.roundRect(k * pitch + pitch * 0.3, y, pitch * 0.4, C * 0.055, 3);
+            ctx.roundRect(left, y, holeWidth, holeHeight, rim);
             ctx.fill();
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.beginPath();
+            ctx.rect(left + rim, y + rim, holeWidth - 2 * rim, holeHeight - 2 * rim);
+            ctx.fill();
+            ctx.globalCompositeOperation = "source-over";
           }
         }
-        ctx.globalCompositeOperation = "source-over";
         // Edge printing, grey on the black.
         ctx.fillStyle = "#9d9d99";
         ctx.font = `500 ${Math.round(C * 0.04)}px ${mono}`;
