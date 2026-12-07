@@ -13,10 +13,10 @@ hero:
       link: /employers
 features:
   - title: Employer research
-    details: Three original postings, with source dates, requirements, and skill gaps.
+    details: Four role examples with source dates, requirements, and skills to investigate.
     link: /employers
-  - title: Portfolio plan
-    details: The winning Retro Bauhaus design, intended reader, and three story prompts.
+  - title: Portfolio
+    details: Explore the finished portfolio and case studies in AI product design, UX, and systems design.
     link: /portfolio
   - title: Peer review
     details: A source-checking task and a record of review status.

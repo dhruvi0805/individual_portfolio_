@@ -8,6 +8,8 @@ Which career direction best aligns my UX and product design skills with my goal 
 - **AI product design · DoorDash.** AI-assisted exploration and prototyping, cross-functional collaboration, and user testing.
 - **AI-enabled operations · Accenture.** Analysts use AI in daily sourcing and procurement workflows and are expected to check the outputs. I classify this as AI-enabled operations in procurement consulting because the work centers on spending and sourcing decisions. See [Employer research](./employers.md) for locations and the original posting.
 
+- **AI enablement · Smithfield Foods.** Reporting automation, workflow documentation, and helping business users adopt approved AI tools. This example tests whether I can turn a prototype into a repeatable workflow people can learn and use.
+
 See [Employer research](./employers.md) for original postings, dates, eligibility requirements, and skill gaps.
 
 ## Interpretation and assumptions

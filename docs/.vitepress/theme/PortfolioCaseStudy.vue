@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ReelBackLink from './ReelBackLink.vue'
 
-type Figure = { src: string; alt: string; caption: string; width?: number; height?: number }
+type Figure = { src: string; alt: string; caption: string; width: number; height: number }
 type Link = { href: string; label: string }
 type Study = {
   id: string
@@ -12,7 +12,7 @@ type Study = {
   demo: Link
   film: Figure[]
   problem: { heading: string; text: string; steps: { title: string; text: string }[] }
-  design: { heading: string; text: string; evidence: Figure; supportingLabel: string; links: Link[] }
+  design: { heading: string; text: string; evidence: Figure; supportingLabel: string; supportingFigures: Figure[] }
   contribution: { heading: string; paragraphs: string[]; links: Link[] }
 }
 defineProps<{ study: Study; embedded?: boolean }>()
@@ -44,7 +44,7 @@ defineProps<{ study: Study; embedded?: boolean }>()
       </section>
       <div v-if="!embedded" class="bench-film" role="group" :aria-label="study.title + ' in three frames'">
         <figure v-for="frame in study.film" :key="frame.src">
-          <a :href="frame.src"><img :src="frame.src" :width="frame.width" :height="frame.height" :alt="frame.alt"></a>
+          <img :src="frame.src" :width="frame.width" :height="frame.height" :alt="frame.alt">
           <figcaption>{{ frame.caption }}</figcaption>
         </figure>
       </div>
@@ -64,13 +64,18 @@ defineProps<{ study: Study; embedded?: boolean }>()
             <p>{{ study.design.text }}</p>
           </div>
           <figure class="bench-evidence">
-            <a :href="study.design.evidence.src"><img :src="study.design.evidence.src" :width="study.design.evidence.width" :height="study.design.evidence.height" loading="lazy" :alt="study.design.evidence.alt"></a>
+            <img :src="study.design.evidence.src" :width="study.design.evidence.width" :height="study.design.evidence.height" loading="lazy" :alt="study.design.evidence.alt">
             <figcaption>{{ study.design.evidence.caption }}</figcaption>
           </figure>
         </div>
         <details class="bench-more">
           <summary>{{ study.design.supportingLabel }}</summary>
-          <ul><li v-for="link in study.design.links" :key="link.href"><a :href="link.href">{{ link.label }}</a></li></ul>
+          <div class="bench-supporting-figures">
+            <figure v-for="figure in study.design.supportingFigures" :key="figure.src" class="bench-evidence">
+              <img :src="figure.src" :width="figure.width" :height="figure.height" loading="lazy" :alt="figure.alt">
+              <figcaption>{{ figure.caption }}</figcaption>
+            </figure>
+          </div>
         </details>
       </section>
       <section class="bench-section bench-cream" :aria-labelledby="study.id + '-contribution'">
@@ -139,7 +144,6 @@ defineProps<{ study: Study; embedded?: boolean }>()
     var(--bench-green);
 }
 .bench-film figure, .bench-evidence { margin: 0; }
-.bench-film a, .bench-evidence a { display: block; }
 .bench-film img { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; object-position: top; background: var(--bench-cream); }
 .bench-film figure:nth-child(3) img { object-fit: contain; object-position: center; }
 figcaption { margin-top: 7px; }
@@ -165,9 +169,22 @@ figcaption { margin-top: 7px; }
 .bench-detail { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(18px, 5vw, 65px); align-items: start; }
 .bench-evidence img { display: block; width: 100%; height: auto; }
 .bench-more { margin-top: 22px; }
+.bench-supporting-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+  gap: 24px;
+  margin-top: 18px;
+}
+.bench-supporting-figures img {
+  width: auto;
+  max-width: 100%;
+  max-height: 42rem;
+  object-fit: contain;
+}
 .bench-more summary { cursor: pointer; width: fit-content; color: var(--dm-accent); }
-.bench-more a, .bench-links a, .bench-footer a { text-decoration: underline; text-underline-offset: 4px; }
-.bench-more ul, .bench-links { display: flex; flex-wrap: wrap; gap: 10px 24px; list-style: none; padding: 0; margin-top: 12px; }
+.bench-links a, .bench-footer a { text-decoration: underline; text-underline-offset: 4px; }
+.bench-links { display: flex; flex-wrap: wrap; gap: 10px 24px; list-style: none; padding: 0; margin-top: 12px; }
 .bench-footer { padding-block: 28px; }
 @media (max-width: 650px) {
   .bench-header { grid-template-columns: 1fr auto; }

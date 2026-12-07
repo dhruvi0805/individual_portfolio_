@@ -41,13 +41,13 @@ const study = {
     text: 'The receipt links the fun of dispensing a package to a concrete activity. The backend first filters by time, budget, and distance, then ranks eligible records. After a selection, the model explains the match from the selected source. Structured catalog fields supply the duration, price estimate, and source link.',
     evidence: { src: image('07-activity-receipt'), width: 444, height: 739, alt: 'DopaMenu receipt listing Make a tiny zine, 45 minutes, a zero-dollar estimate, and source ACT-32.', caption: 'Source-backed activity receipt · demo only' },
     supportingLabel: 'See the remaining preference screens, activity details, source and mobile view',
-    links: [
-      { href: image('02-time'), label: 'Time step' },
-      { href: image('03-budget'), label: 'Budget step' },
-      { href: image('04-distance'), label: 'Distance step' },
-      { href: image('06-activity-details'), label: 'Activity details' },
-      { href: image('08-source-record'), label: 'Catalog record ACT-32' },
-      { href: image('09-mobile'), label: 'Mobile mood step' },
+    supportingFigures: [
+      { src: image('02-time'), width: 894, height: 692, alt: 'Time step with 45 minutes selected.', caption: 'Time limits the shortlist to activities that fit the available window.' },
+      { src: image('03-budget'), width: 894, height: 692, alt: 'Budget step with Free selected.', caption: 'The budget step filters options by the maximum estimated cost.' },
+      { src: image('04-distance'), width: 894, height: 692, alt: 'Distance step set to Anywhere.', caption: 'The distance step sets a one-way radius from NJIT’s Newark campus.' },
+      { src: image('06-activity-details'), width: 896, height: 694, alt: 'Make a tiny zine details dialog showing time, cost, and a dispense button.', caption: 'Opening a package reveals the activity and its estimated time and cost before selection.' },
+      { src: image('08-source-record'), width: 930, height: 458, alt: 'Catalog entry ACT-32 listing the zine activity, price, time, and traits.', caption: 'Catalog record ACT-32 is the source linked from the zine receipt.' },
+      { src: image('09-mobile'), width: 835, height: 1168, alt: 'Mobile mood step with a text field and preset buttons.', caption: 'The mobile view keeps the same mood controls in a narrower layout.' },
     ],
   },
   contribution: {

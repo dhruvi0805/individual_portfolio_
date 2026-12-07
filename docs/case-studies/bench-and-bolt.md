@@ -38,12 +38,13 @@ const study = {
   design: {
     heading: 'Make a repair easier to scan.',
     text: 'I grouped repair details, payment, photos, and status history so staff can find related information together. On mobile the groups stack in the same order. After completion, the action area disappears.',
-    evidence: { src: image('employee-grouped-details-preview'), width: 1040, height: 1190, alt: 'Staff request detail grouped into customer and payment, repair information, pictures, and status history.', caption: 'Grouped request detail · open the full capture' },
-    supportingLabel: 'Compare the earlier, mobile, and completion views',
-    links: [
-      { href: image('employee-request-preview'), label: 'Earlier detail view' },
-      { href: image('employee-grouped-details-mobile'), label: 'Grouped mobile detail' },
-      { href: image('completion-confirmation'), label: 'Completion confirmation' },
+    evidence: { src: image('employee-grouped-details-preview'), width: 1040, height: 1190, alt: 'Staff request detail grouped into customer and payment, repair information, pictures, and status history.', caption: 'Grouped request detail' },
+    supportingLabel: 'See the earlier, mobile, completion, and earnings views',
+    supportingFigures: [
+      { src: image('employee-request-preview'), width: 1090, height: 715, alt: 'Earlier staff request screen showing repair fields and status actions.', caption: 'The earlier detail view shows the request fields before they were grouped.' },
+      { src: image('employee-grouped-details-mobile'), width: 366, height: 1576, alt: 'Staff request detail on mobile with stacked field groups.', caption: 'On mobile, repair details, photos, and status history stack in the same order.' },
+      { src: image('completion-confirmation'), width: 460, height: 303, alt: 'Repair completion confirmation with an optional photo upload.', caption: 'Staff confirm completion and can add an optional repair photo.' },
+      { src: image('earnings-preview'), width: 1091, height: 889, alt: 'Earnings overview with completed-job totals and charts.', caption: 'The earnings view summarizes completed repairs using demo data.' },
     ],
   },
   contribution: {
@@ -53,7 +54,6 @@ const study = {
       'The recorded workflow test follows a cash repair from intake to completion, checks the rider edit lock, and verifies the completed job appears in earnings. The prototype stores demo data in the browser and simulates notifications.',
     ],
     links: [
-      { href: image('earnings-preview'), label: 'Earnings screen · demo data' },
       { href: 'https://github.com/apink634/is218-bench-bolt/pull/15', label: 'Employee workflow changes' },
       { href: 'https://github.com/apink634/is218-bench-bolt/blob/54e5ae4/TEST-RESULTS.md', label: 'Verification log' },
       { href: 'https://github.com/apink634/is218-bench-bolt', label: 'Source repository' },
