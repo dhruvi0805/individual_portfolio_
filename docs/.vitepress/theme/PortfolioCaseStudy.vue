@@ -38,7 +38,7 @@ defineProps<{ study: Study; embedded?: boolean }>()
           <dl class="bench-meta">
             <div v-for="item in study.meta" :key="item.label"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
           </dl>
-          <a class="bench-cta" :href="study.demo.href">{{ study.demo.label }} <span aria-hidden="true">↗</span></a>
+          <a class="bench-cta" :href="study.demo.href" target="_self">{{ study.demo.label }} <span aria-hidden="true">↗</span></a>
         </div>
         <div v-if="!embedded" class="bench-reel" aria-hidden="true"><span></span></div>
       </section>
