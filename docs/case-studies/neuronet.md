@@ -1,47 +1,63 @@
 ---
 title: "NeuroNet | Dhruvi Malusare"
 layout: false
-description: How Dhruvi Malusare built the playable pattern-recognition prototype for NeuroNet.
+description: "An interactive brain map and a five-question pattern-recognition prototype with immediate feedback."
 ---
 
 <script setup>
-import ReelBackLink from '../.vitepress/theme/ReelBackLink.vue'
-const props = defineProps({ embedded: Boolean })
+import PortfolioCaseStudy from '../.vitepress/theme/PortfolioCaseStudy.vue'
+import { withBase } from 'vitepress'
+
+defineProps({ embedded: Boolean })
+const image = (name) => withBase('/images/neuronet/' + name + '.webp')
+const study = {
+  id: 'neuronet',
+  title: 'NeuroNet',
+  category: 'Interaction design',
+  deck: 'An interactive brain map and a short practice game for exploring how learners read their progress.',
+  meta: [
+    { label: 'Contributor', value: 'Dhruvi Malusare' },
+    { label: 'Project', value: 'IS218 · Playable prototype' },
+    { label: 'Focus', value: 'Feedback and progress' },
+  ],
+  demo: { href: 'https://dhruvi0805.github.io/IS218_Game/play/', label: 'Play NeuroNet' },
+  film: [
+    { src: image('brain-skills-map'), alt: 'Interactive brain model with regions linked to skills.', caption: 'Brain Skills Map' },
+    { src: image('pattern-recognition'), alt: 'Pattern Recognition question with a visual sequence and answer choices.', caption: 'Pattern Recognition' },
+    { src: image('pattern-results'), alt: 'Results screen summarizing the five-question practice session.', caption: 'Practice results' },
+  ],
+  problem: {
+    heading: 'Make progress easy to read in a short practice session.',
+    text: 'NeuroNet explores how introductory college students choose a skill, practice it, and see what they learned. I built a five-question Pattern Recognition activity that gives players immediate feedback and a result they can revisit.',
+    steps: [
+      { title: 'Explore', text: 'The Brain Skills Map organizes activities by region. Selecting the limbic system reveals Memory.' },
+      { title: 'Practice', text: 'Pattern Recognition is playable. The other categories preview the broader concept.' },
+      { title: 'Review', text: 'After each choice, the game explains the rule. The results summarize the session, and the browser demo saves scores locally.' },
+    ],
+  },
+  design: {
+    heading: 'Explain the pattern while it is still on screen.',
+    text: 'I kept the practice short and revealed the rule after each choice. Players can compare their reasoning with the explanation before moving on. The map tutorial helps orient players before they choose a skill.',
+    evidence: { src: image('pattern-recognition'), alt: 'The playable Pattern Recognition interface used during a five-question practice session.', caption: 'Pattern Recognition · open the full capture' },
+    supportingLabel: 'Explore the map tutorial and session results',
+    links: [
+      { href: image('map-tutorial'), label: 'Map tutorial' },
+      { href: image('brain-skills-map'), label: 'Brain Skills Map' },
+      { href: image('pattern-results'), label: 'Practice results' },
+    ],
+  },
+  contribution: {
+    heading: 'From a skills map to a playable activity.',
+    paragraphs: [
+      'I built the Pattern Recognition prototype to explore the relationship between immediate feedback and visible progress. The project notebook documents the game, research methods, and planned evaluation.',
+      'The GitHub Pages build saves progress in the current browser. A separate local Flask version supports accounts, private attempt history, and server-side scoring with SQLite.',
+    ],
+    links: [
+      { href: 'https://dhruvi0805.github.io/IS218_Game/', label: 'Project research notebook' },
+      { href: 'https://github.com/dhruvi0805/IS218_Game', label: 'Source repository' },
+    ],
+  },
+}
 </script>
 
-<div class="dm-portfolio dm-case-study">
-  <a v-if="!props.embedded" class="dm-skip" href="#main-content">Skip to content</a>
-  <header v-if="!props.embedded" class="dm-header">
-    <a class="dm-logo" href="../portfolio.html#top" aria-label="Dhruvi Malusare, portfolio home">d.</a>
-    <nav class="dm-nav" aria-label="Portfolio navigation">
-      <a href="../portfolio.html#selected-work">Selected Work</a>
-      <a href="../portfolio.html#resume-draft">Résumé</a>
-      <a href="../portfolio.html#contact">Contact</a>
-    </nav>
-  </header>
-  <component :is="props.embedded ? 'div' : 'main'" :id="props.embedded ? undefined : 'main-content'" :tabindex="props.embedded ? undefined : -1">
-    <header class="dm-hero dm-hero-with-banner">
-      <div>
-        <p class="dm-meta">Interaction design · Playable prototype</p>
-        <component :is="props.embedded ? 'h2' : 'h1'">NeuroNet</component>
-      </div>
-      <div class="dm-case-banner">
-        <img class="dm-polaroid-image" src="./neuronet-brain.webp" width="1916" height="832" alt="NeuroNet Brain Skills Map showing a color-coded brain with Memory selected in the limbic system.">
-      </div>
-    </header>
-    <section class="dm-section" aria-labelledby="case-section-1">
-      <h2 id="case-section-1">What I built</h2>
-      <p>I built a five-question pattern-recognition game to explore how immediate feedback and visible progress can support a short practice session. After each answer, players see the rule behind the pattern. The prototype saves scores in the current browser so players can come back to their results.</p>
-    </section>
-    <section class="dm-section" aria-labelledby="case-section-2">
-      <h2 id="case-section-2">Design decision</h2>
-      <p>I made Pattern Recognition the playable category and marked the other categories as unavailable. The menu shows the broader concept while giving players a clear route into the interaction they can try today. Revealing the rule after each answer gives players a chance to compare their reasoning with the intended pattern.</p>
-    </section>
-    <section class="dm-section" aria-labelledby="case-section-3">
-      <h2 id="case-section-3">Prototype artifact</h2>
-      <p>The Brain Skills Map organizes activities by brain region. In the preview above, selecting the limbic system reveals Memory.</p>
-      <p><a class="dm-artifact-link" href="https://dhruvi0805.github.io/IS218_Game/play/">Play NeuroNet</a></p>
-    </section>
-  </component>
-  <footer v-if="!props.embedded" class="dm-section"><ReelBackLink /></footer>
-</div>
+<PortfolioCaseStudy :study="study" :embedded="embedded" />

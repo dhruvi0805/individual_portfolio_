@@ -1,3 +1,36 @@
+# Sprint — NeuroNet and DopaMenu case studies
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+- **Delivery** Build both case studies locally and preview each standalone page and inline reel view.
+
+## Shared layout
+
+Use the current Bench & Bolt case study as the template for both pages. Reuse its navigation, oversized title, compact metadata, demo button, three-frame filmstrip, section spacing, alternating cream and dark-green backgrounds, light-green rules, expandable evidence links, and Back to reel control. Reuse its layout and styling across all three studies so future adjustments apply consistently. Keep each study’s screenshots and narrative specific to its project. Use the attached NeuroNet concept for visual context.
+
+## NeuroNet
+
+- Use the existing portfolio case study and the NeuroNet repo README and research notes for project facts. Take product images from the supplied `IS218_Game/portfolio-images` directory.
+- Build the three frames from `brain-skills-map.png`, `pattern-recognition.png`, and `pattern-results.png`. Use `map-tutorial.png` as supporting evidence for onboarding.
+- Explain the five-question Pattern Recognition prototype, immediate feedback, rule reveals, and progress. Show how the Brain Skills Map orients learners and distinguish the playable category from preview-only areas.
+- Link to the playable GitHub Pages build. Distinguish browser-local progress in that build from the separate Flask variant with accounts and server-side scoring. Use sourced roles, dates, and findings.
+
+## DopaMenu
+
+- Use the supplied case study, README, and JSON check records. Lead with the activity vending machine for NJIT and the path from preferences to shortlist, selection, and source-backed receipt.
+- Use `01-mood.png`, `05-stocked-machine.png`, and `07-activity-receipt.png` in the filmstrip. Feature the receipt in the design decision section. Link the time, budget, distance, activity details, source record, and mobile captures under supporting evidence.
+- Do one concise walkthrough using the supplied **Make a tiny zine** example. Explain that time, budget, and distance filter the catalog, while the receipt explains the selected activity and cites its exact record.
+- Summarize the archived hosted and peer-review checks as targeted checks. Distinguish the hosted question-answer demo and its small catalog from the expanded vending-machine implementation. Link the documented demo, repository, and evidence.
+
+## Acceptance checks
+
+- [ ] Both pages match Bench & Bolt’s component layout, typography, palette, and spacing on desktop and mobile.
+- [ ] Each existing case-study route and hero reel selection shows the correct study. The inline view displays only the selected study, and Back to reel restores the full reel.
+- [ ] Filmstrip and evidence images have readable captions, descriptive alt text, and usable full-size links. White and black in locally displayed assets follow the portfolio’s cream and dark-green treatment.
+- [ ] Project claims match the supplied materials. Build the site and verify both views at 390 × 844 and 1440 × 900, including keyboard navigation.
+
+---
+
 # Sprint — Full reel, home link, and cream palette
 
 - **Status** Planned
