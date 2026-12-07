@@ -3,14 +3,14 @@ import { defineConfig } from 'vitepress'
 const repository = 'https://github.com/dhruvi0805/individual_portfolio_'
 const research = [
   { text: 'Employer research', link: '/employers' },
-  { text: 'Career comparison', link: '/comparison' },
+  { text: 'Portfolio fit', link: '/comparison' },
   { text: 'Portfolio', link: '/portfolio' },
   { text: 'Peer review', link: '/review' }
 ]
 
 export default defineConfig({
   title: 'IS 218 Plan Research',
-  description: 'Career research and creative programming research for IS 218.',
+  description: 'AI product design, UX, and creative programming research for IS 218.',
   base: '/individual_portfolio_/',
   appearance: false,
   head: [['style', { id: 'retro-bauhaus' }, `

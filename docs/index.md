@@ -2,18 +2,18 @@
 layout: home
 hero:
   name: IS 218 Career Research
-  text: UX, AI, and operations
-  tagline: Which career direction best aligns my UX and product design skills with my goal of working across AI, technology, and business operations?
+  text: AI product design and UX
+  tagline: Employer research and portfolio evidence for designing AI-enabled products and workflows.
   actions:
     - theme: brand
-      text: Compare career directions
+      text: See how my portfolio fits
       link: /comparison
     - theme: alt
       text: Read employer evidence
       link: /employers
 features:
   - title: Employer research
-    details: Four role examples with source dates, requirements, and skills to investigate.
+    details: Five employer examples covering AI product design, UX, and AI-enabled operations.
     link: /employers
   - title: Portfolio
     details: Explore the finished portfolio and case studies in AI product design, UX, and systems design.
