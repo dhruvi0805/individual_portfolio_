@@ -12,7 +12,7 @@ const props = defineProps({ embedded: Boolean })
 <div class="dm-portfolio dm-case-study">
   <a v-if="!props.embedded" class="dm-skip" href="#main-content">Skip to content</a>
   <header v-if="!props.embedded" class="dm-header">
-    <a class="dm-logo" href="../portfolio.html" aria-label="Dhruvi Malusare, portfolio home">d.</a>
+    <a class="dm-logo" href="../portfolio.html#top" aria-label="Dhruvi Malusare, portfolio home">d.</a>
     <nav class="dm-nav" aria-label="Portfolio navigation">
       <a href="../portfolio.html#selected-work">Selected Work</a>
       <a href="../portfolio.html#resume-draft">Résumé</a>

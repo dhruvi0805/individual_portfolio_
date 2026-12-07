@@ -151,7 +151,7 @@ export function mountFilmReel(
   const textures = items.map(() => {
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([18, 18, 18, 255]));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([16, 22, 11, 255]));
     return tex;
   });
 
@@ -253,7 +253,6 @@ export function mountFilmReel(
     gl.useProgram(program);
     gl.bindVertexArray(vao);
     gl.uniform1f(u("uW"), width);
-    gl.uniform1f(u("uArtworkZoom"), artworkZoom);
     gl.uniform1f(u("uCanvasH"), height);
     gl.uniform1f(u("uH"), stripH);
     gl.uniform1f(u("uU"), unit);
@@ -269,9 +268,10 @@ export function mountFilmReel(
     gl.activeTexture(gl.TEXTURE0);
     // Furthest first, so frames curving away sit behind the ones in front.
     const order = Array.from({ length: slots }, (_, k) => k)
-      .filter((k) => selectedSlot === undefined ? Math.abs(along[k]) < width * 1.6 : k === selectedSlot)
+      .filter((k) => Math.abs(along[k]) < width * 1.6)
       .sort((a, b) => Math.abs(along[b]) - Math.abs(along[a]));
     for (const k of order) {
+      gl.uniform1f(u("uArtworkZoom"), k === selectedSlot ? artworkZoom : 1);
       gl.uniform1f(u("uS"), along[k]);
       gl.bindTexture(gl.TEXTURE_2D, textures[k % n]);
       gl.drawArrays(gl.TRIANGLES, 0, verts.length / 2);
@@ -391,7 +391,7 @@ export function mountFilmReel(
         c.width = w;
         c.height = C;
         const ctx = c.getContext("2d")!;
-        ctx.fillStyle = "#121212";
+        ctx.fillStyle = "#10160b";
         ctx.fillRect(0, 0, w, C);
         // Sprocket holes, cut right through.
         const pitch = w / HOLES;
@@ -434,7 +434,7 @@ export function mountFilmReel(
         } else {
           ctx.fillStyle = item.color;
           ctx.fillRect(fx, fy, fw, fh);
-          ctx.fillStyle = "#111111";
+          ctx.fillStyle = "#10160b";
           ctx.font = "900 62px system-ui, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";

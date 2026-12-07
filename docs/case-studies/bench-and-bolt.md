@@ -22,7 +22,7 @@ const props = defineProps({ embedded: Boolean })
 <div class="dm-portfolio bench-study">
   <a v-if="!props.embedded" class="dm-skip" href="#main-content">Skip to content</a>
   <header v-if="!props.embedded" class="bench-header">
-    <a class="bench-monogram" href="../portfolio.html" aria-label="Dhruvi Malusare, portfolio home">d.</a>
+    <a class="bench-monogram" href="../portfolio.html#top" aria-label="Dhruvi Malusare, portfolio home">d.</a>
     <nav class="bench-nav" aria-label="Portfolio navigation">
       <a class="bench-projects" href="../portfolio.html#selected-work">Projects</a>
       <a href="../portfolio.html#resume-draft">Résumé</a>
@@ -113,7 +113,7 @@ const props = defineProps({ embedded: Boolean })
   --bench-cream: #f7f5f0;
   --bench-width: 1120px;
   background: var(--bench-green);
-  color: #fff;
+  color: var(--bench-cream);
 }
 .bench-wrap { width: min(calc(100% - clamp(36px, 10vw, 136px)), var(--bench-width)); margin-inline: auto; }
 .bench-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 22px clamp(18px, 5vw, 68px); }
@@ -124,7 +124,7 @@ const props = defineProps({ embedded: Boolean })
 .bench-cta { background: var(--bench-yellow); color: var(--bench-green); }
 .bench-study a:focus-visible { outline-color: var(--bench-yellow); }
 .bench-nav .bench-projects:focus-visible,
-.bench-cta:focus-visible { outline-color: #fff; }
+.bench-cta:focus-visible { outline-color: var(--bench-cream); }
 .bench-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 27%); gap: 24px; align-items: center; padding-block: clamp(38px, 7vw, 94px) clamp(35px, 6vw, 78px); }
 .bench-inline-hero { grid-template-columns: 1fr; }
 .bench-label, .bench-meta dt, figcaption { color: var(--bench-yellow); font: 600 .8rem/1.4 ui-monospace, monospace; }
@@ -142,15 +142,15 @@ const props = defineProps({ embedded: Boolean })
   border: 3px solid var(--bench-yellow);
   border-radius: 50%;
   transform: rotate(-17deg) skewX(-9deg);
-  box-shadow: 6px 8px #000, 12px 16px #000, 18px 24px #000;
+  box-shadow: 6px 8px var(--bench-green), 7px 9px var(--bench-light-green), 14px 18px var(--bench-green);
   background:
-    radial-gradient(circle at 50% 22%, #000 0 9%, transparent 9.5%),
-    radial-gradient(circle at 78% 50%, #000 0 9%, transparent 9.5%),
-    radial-gradient(circle at 50% 78%, #000 0 9%, transparent 9.5%),
-    radial-gradient(circle at 22% 50%, #000 0 9%, transparent 9.5%),
-    radial-gradient(circle, var(--bench-yellow) 0 11%, var(--bench-green) 11.5% 43%, #000 43.5% 46%, var(--bench-green) 46.5%);
+    radial-gradient(circle at 50% 22%, var(--bench-light-green) 0 9%, transparent 9.5%),
+    radial-gradient(circle at 78% 50%, var(--bench-light-green) 0 9%, transparent 9.5%),
+    radial-gradient(circle at 50% 78%, var(--bench-light-green) 0 9%, transparent 9.5%),
+    radial-gradient(circle at 22% 50%, var(--bench-light-green) 0 9%, transparent 9.5%),
+    radial-gradient(circle, var(--bench-yellow) 0 11%, var(--bench-green) 11.5% 43%, var(--bench-light-green) 43.5% 46%, var(--bench-green) 46.5%);
 }
-.bench-reel span { position: absolute; inset: 46%; border-radius: 50%; background: #000; }
+.bench-reel span { position: absolute; inset: 46%; border-radius: 50%; background: var(--bench-light-green); }
 .bench-film {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -159,11 +159,11 @@ const props = defineProps({ embedded: Boolean })
   background:
     repeating-linear-gradient(90deg, transparent 0 12px, var(--bench-yellow) 12px 20px, transparent 20px 27px) top 6px left / 100% 5px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 12px, var(--bench-yellow) 12px 20px, transparent 20px 27px) bottom 6px left / 100% 5px no-repeat,
-    #000;
+    var(--bench-green);
 }
 .bench-film figure, .bench-evidence { margin: 0; }
 .bench-film a, .bench-evidence a { display: block; }
-.bench-film img { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; object-position: top; background: #fff; }
+.bench-film img { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; object-position: top; background: var(--bench-cream); }
 .bench-film figure:nth-child(3) img { object-fit: contain; object-position: center; }
 figcaption { margin-top: 7px; }
 .bench-section { padding-block: clamp(34px, 6vw, 72px); border-bottom: 1px solid var(--bench-yellow); }

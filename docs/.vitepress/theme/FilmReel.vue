@@ -40,10 +40,16 @@ function selectProject(event: MouseEvent, index: number) {
 }
 
 watch(() => props.selected, (index, previous) => {
-  if (index !== null || previous === null) return
+  if (index !== null) {
+    const track = fallback.value
+    const frame = track?.children[index] as HTMLElement | undefined
+    if (track && frame) track.scrollLeft = frame.offsetLeft + (frame.offsetWidth - track.clientWidth) / 2
+    return
+  }
+  if (previous === null) return
   band.value?.dispatchEvent(new Event('filmclose'))
   canvasSelection.value = false
-  controls.value?.querySelectorAll('button, a')[previous]?.focus()
+  controls.value?.querySelectorAll('button, a')[previous]?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
 function updateStaticCaption() {
@@ -117,8 +123,7 @@ onUnmounted(() => {
   <section class="project-film" :class="{ 'is-selected': selected !== null }" aria-label="Featured projects">
     <div ref="band" class="project-film-band" :class="{ 'is-ready': ready }" @filmrestore="restart">
       <canvas v-show="selected === null || canvasSelection" ref="canvas" aria-hidden="true"></canvas>
-      <div v-if="selected !== null && !canvasSelection" class="project-film-selected-frame"><img :src="projects[selected].src" alt=""></div>
-      <div v-else-if="!ready" ref="fallback" class="project-film-fallback" :style="{ border: fallbackBorder, '--dm-film-border-color': FILM_BORDER_COLOR }" @scroll.passive="updateStaticCaption">
+      <div v-if="!ready || (selected !== null && !canvasSelection)" ref="fallback" class="project-film-fallback" :style="{ border: fallbackBorder, '--dm-film-border-color': FILM_BORDER_COLOR }" @scroll.passive="updateStaticCaption">
         <component :is="interactive ? 'button' : 'a'" v-for="(project, index) in projects" :key="project.slug" :type="interactive ? 'button' : undefined" :href="interactive ? undefined : project.href" @click="selectProject($event, index)" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame">
           <img v-if="project.src" :src="project.src" alt="">
           <span v-else :style="{ backgroundColor: project.color }">{{ project.title }}</span>
@@ -147,17 +152,6 @@ onUnmounted(() => {
   transform: scale(1.28);
   pointer-events: none;
 }
-.project-film-selected-frame {
-  display: grid;
-  place-items: center;
-  width: min(66vw, 360px);
-  height: 100%;
-  margin-inline: auto;
-  padding: 14px;
-  border: 1px solid var(--dm-hero-text);
-  background: #000;
-}
-.project-film-selected-frame img { width: 100%; max-height: 100%; object-fit: contain; }
 @media (prefers-reduced-motion: reduce) {
   .project-film-band { transition: none; }
 }
@@ -180,7 +174,7 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
     repeating-linear-gradient(90deg, transparent 0 9px, var(--dm-hero-background) 9px 16px, transparent 16px 25px) bottom 7px left / 100% 6px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-film-border-color) 8px 17px, transparent 17px 25px) top 6px left / 100% 8px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 8px, var(--dm-film-border-color) 8px 17px, transparent 17px 25px) bottom 6px left / 100% 8px no-repeat,
-    #121212;
+    var(--dm-hero-background);
   text-decoration: none;
 }
 .project-film-frame > * { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }

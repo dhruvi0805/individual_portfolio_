@@ -15,15 +15,40 @@ const caseStudies = [NeuroNet, BenchAndBolt, DopaMenu]
 const selectedProject = ref(null)
 const backToReel = ref(null)
 
-function openProject(index) {
+async function openProject(index) {
   finishEntrance(false)
   selectedProject.value = index
-  nextTick(() => backToReel.value?.focus({ preventScroll: true }))
+  await nextTick()
+  const button = backToReel.value
+  if (!button) return
+  button.focus({ preventScroll: true })
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const animations = hero.value?.getAnimations() ?? []
+  await Promise.allSettled(animations.map(animation => animation.finished))
+  if (backToReel.value !== button) return
+  const cardTop = button.getBoundingClientRect().top + window.scrollY
+  window.scrollTo({
+    top: Math.max(0, cardTop - window.innerHeight * 0.29),
+    behavior: reduced ? 'instant' : 'smooth',
+  })
 }
 
 function closeProject() {
+  if (selectedProject.value === null) return
   selectedProject.value = null
+  window.scrollTo({ top: 0, behavior: 'instant' })
 }
+
+async function returnHome(event) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  const logo = event.currentTarget
+  closeProject()
+  await nextTick()
+  logo.focus({ preventScroll: true })
+  window.scrollTo({ top: 0, behavior: 'instant' })
+}
+
 const entrance = ref('opening')
 const activeSection = ref('selected-work')
 const nav = ref(null)
@@ -76,7 +101,7 @@ function revealOnKeyboardFocus(event) {
 <div class="dm-portfolio dm-film-portfolio" :class="`dm-hero-${entrance}`" id="top" @focusin="revealOnKeyboardFocus">
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
-    <a class="dm-logo" href="#top" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
+    <a class="dm-logo" href="#top" @click="returnHome" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
     <nav ref="nav" class="dm-nav" :class="{ 'dm-nav-over-hero': navOverHero }" aria-label="Portfolio navigation">
       <a href="#selected-work" :aria-current="activeSection === 'selected-work' ? 'location' : undefined">Projects</a>
       <a href="#resume-draft" :aria-current="activeSection === 'resume-draft' ? 'location' : undefined">Résumé</a>

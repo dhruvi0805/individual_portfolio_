@@ -2,7 +2,7 @@
   :is(a[href], button, input, select, textarea, summary):focus-visible {
   outline: 2px solid #344b96;
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--dm-cream, #fff);
 }
 
 :where(.Layout, .dm-portfolio) :is(a[href], button, summary) {

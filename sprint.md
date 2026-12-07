@@ -1,3 +1,29 @@
+# Sprint — Full reel, home link, and cream palette
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+
+## Full reel and inline case study
+
+Keep the continuous filmstrip visible after a project is selected, including the neighboring frames and sprocket holes. Center the clicked project within the strip and keep the existing lift and enlargement. Once the case study card appears beneath the reel, scroll down just enough to show its heading and the start of the content, while leaving the reel partly visible above. Only the selected project’s case study should be open. With reduced motion, reveal the same layout without animated scrolling.
+
+## Home link
+
+Make the DM monogram return to the portfolio homepage hero from the homepage, an open inline case study, or a standalone case study. When an inline case study is open, close it and restore the full reel before returning to the top. Keep the link keyboard-accessible and its destination clear.
+
+## Palette
+
+Replace white with portfolio cream (`#F7F5F0`) and black with portfolio dark green (`#10160B`) across the portfolio homepage, reel, and case studies. Check backgrounds, text, controls, borders, shadows, and locally displayed screenshot treatments. Preserve the existing green and yellow accents and verify contrast after the replacements.
+
+## Acceptance checks
+
+- [ ] Selecting a project keeps a full-width strip in view and scrolls just far enough to introduce the selected case study card on desktop and mobile.
+- [ ] The DM monogram opens the unexpanded portfolio hero from both inline and standalone case study views.
+- [ ] The portfolio surfaces and locally displayed imagery use cream and dark green wherever they previously used white and black.
+- [ ] Keyboard focus, reduced-motion behavior, the local production build, and `git diff --check` pass.
+
+---
+
 # Sprint — Stacked reel and inline case study
 
 - **Status** Planned
