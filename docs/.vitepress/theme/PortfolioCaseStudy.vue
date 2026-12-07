@@ -42,7 +42,7 @@ defineProps<{ study: Study; embedded?: boolean }>()
         </div>
         <div v-if="!embedded" class="bench-reel" aria-hidden="true"><span></span></div>
       </section>
-      <div v-if="!embedded" class="bench-film" role="group" :aria-label="study.title + ' in three frames'">
+      <div class="bench-film" role="group" :aria-label="study.title + ' in three frames'">
         <figure v-for="frame in study.film" :key="frame.src">
           <img :src="frame.src" :width="frame.width" :height="frame.height" :alt="frame.alt">
           <figcaption>{{ frame.caption }}</figcaption>
@@ -68,15 +68,15 @@ defineProps<{ study: Study; embedded?: boolean }>()
             <figcaption>{{ study.design.evidence.caption }}</figcaption>
           </figure>
         </div>
-        <details class="bench-more">
-          <summary>{{ study.design.supportingLabel }}</summary>
+        <div class="bench-more" role="group" :aria-label="study.design.supportingLabel">
+          <p class="bench-label">{{ study.design.supportingLabel }}</p>
           <div class="bench-supporting-figures">
             <figure v-for="figure in study.design.supportingFigures" :key="figure.src" class="bench-evidence">
               <img :src="figure.src" :width="figure.width" :height="figure.height" loading="lazy" :alt="figure.alt">
               <figcaption>{{ figure.caption }}</figcaption>
             </figure>
           </div>
-        </details>
+        </div>
       </section>
       <section class="bench-section bench-cream" :aria-labelledby="study.id + '-contribution'">
         <p class="bench-label">Contribution and verification</p>
@@ -155,7 +155,7 @@ figcaption { margin-top: 7px; }
   color: var(--bench-green);
   padding-inline: max(clamp(18px, 5vw, 68px), calc((100% - var(--bench-width)) / 2));
 }
-.bench-section :is(h2, h3, .bench-label, .bench-flow strong, .bench-more summary, figcaption) {
+.bench-section :is(h2, h3, .bench-label, .bench-flow strong, figcaption) {
   color: var(--bench-section-heading);
 }
 .bench-cream a:focus-visible { outline-color: var(--bench-green); }
@@ -168,7 +168,7 @@ figcaption { margin-top: 7px; }
 .bench-flow p { margin-top: 6px; }
 .bench-detail { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(18px, 5vw, 65px); align-items: start; }
 .bench-evidence img { display: block; width: 100%; height: auto; }
-.bench-more { margin-top: 22px; }
+.bench-more { margin-top: 32px; }
 .bench-supporting-figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
@@ -179,10 +179,8 @@ figcaption { margin-top: 7px; }
 .bench-supporting-figures img {
   width: auto;
   max-width: 100%;
-  max-height: 42rem;
   object-fit: contain;
 }
-.bench-more summary { cursor: pointer; width: fit-content; color: var(--dm-accent); }
 .bench-links a, .bench-footer a { text-decoration: underline; text-underline-offset: 4px; }
 .bench-links { display: flex; flex-wrap: wrap; gap: 10px 24px; list-style: none; padding: 0; margin-top: 12px; }
 .bench-footer { padding-block: 28px; }

@@ -22,9 +22,9 @@ const study = {
   ],
   demo: { href: 'https://apink634.github.io/is218-bench-bolt/', label: 'View project demo' },
   film: [
-    { src: image('customer-intake'), width: 920, height: 1600, alt: 'Rider intake form with repair options and a running total.', caption: 'Rider intake' },
-    { src: image('employee-dashboard-preview'), width: 1095, height: 565, alt: 'Staff repair queue with status tabs and actions for each job.', caption: 'Shop queue' },
-    { src: image('customer-complete'), width: 925, height: 287, alt: 'Rider request history showing the repair marked Complete.', caption: 'Completed repair' },
+    { src: image('customer-intake'), width: 920, height: 1600, alt: 'Rider intake form with repair options and a running total.', caption: 'Riders choose services and see a running estimate.' },
+    { src: image('employee-dashboard-preview'), width: 1095, height: 565, alt: 'Staff repair queue with status tabs and actions for each job.', caption: 'Staff sort requests by status and start jobs from the queue.' },
+    { src: image('customer-complete'), width: 925, height: 287, alt: 'Rider request history showing the repair marked Complete.', caption: 'The rider sees when the repair is marked complete.' },
   ],
   problem: {
     heading: 'One queue for the shop. A clear status for the rider.',
@@ -38,8 +38,8 @@ const study = {
   design: {
     heading: 'Make a repair easier to scan.',
     text: 'I grouped repair details, payment, photos, and status history so staff can find related information together. On mobile the groups stack in the same order. After completion, the action area disappears.',
-    evidence: { src: image('employee-grouped-details-preview'), width: 1040, height: 1190, alt: 'Staff request detail grouped into customer and payment, repair information, pictures, and status history.', caption: 'Grouped request detail' },
-    supportingLabel: 'See the earlier, mobile, completion, and earnings views',
+    evidence: { src: image('employee-grouped-details-preview'), width: 1040, height: 1190, alt: 'Staff request detail grouped into customer and payment, repair information, pictures, and status history.', caption: 'Staff see repair details, photos, and status history in one place.' },
+    supportingLabel: 'Earlier, mobile, completion, and earnings views',
     supportingFigures: [
       { src: image('employee-request-preview'), width: 1090, height: 715, alt: 'Earlier staff request screen showing repair fields and status actions.', caption: 'The earlier detail view shows the request fields before they were grouped.' },
       { src: image('employee-grouped-details-mobile'), width: 366, height: 1576, alt: 'Staff request detail on mobile with stacked field groups.', caption: 'On mobile, repair details, photos, and status history stack in the same order.' },

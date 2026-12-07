@@ -22,9 +22,9 @@ const study = {
   ],
   demo: { href: 'https://dhruvi0805.github.io/IS218_Game/play/', label: 'Play NeuroNet' },
   film: [
-    { src: image('brain-skills-map'), width: 1440, height: 1000, alt: 'Interactive brain model with regions linked to skills.', caption: 'Brain Skills Map' },
-    { src: image('pattern-recognition'), width: 1440, height: 1000, alt: 'Pattern Recognition question with a visual sequence and answer choices.', caption: 'Pattern Recognition' },
-    { src: image('pattern-results'), width: 1440, height: 1000, alt: 'Results screen summarizing the five-question practice session.', caption: 'Practice results' },
+    { src: image('brain-skills-map'), width: 1440, height: 1000, alt: 'Interactive brain model with regions linked to skills.', caption: 'The brain map links regions to skills.' },
+    { src: image('pattern-recognition'), width: 1440, height: 1000, alt: 'Pattern Recognition question with a visual sequence and answer choices.', caption: 'Players choose the next item in a visual sequence.' },
+    { src: image('pattern-results'), width: 1440, height: 1000, alt: 'Results screen summarizing the five-question practice session.', caption: 'The results screen summarizes the five-question session.' },
   ],
   problem: {
     heading: 'Make progress easy to read in a short practice session.',
@@ -38,8 +38,8 @@ const study = {
   design: {
     heading: 'Explain the pattern while it is still on screen.',
     text: 'I kept the practice short and revealed the rule after each choice. Players can compare their reasoning with the explanation before moving on. The map tutorial helps orient players before they choose a skill.',
-    evidence: { src: image('pattern-recognition'), width: 1440, height: 1000, alt: 'The playable Pattern Recognition interface used during a five-question practice session.', caption: 'Pattern Recognition' },
-    supportingLabel: 'Explore the map tutorial and session results',
+    evidence: { src: image('pattern-recognition'), width: 1440, height: 1000, alt: 'The playable Pattern Recognition interface used during a five-question practice session.', caption: 'Players choose the next item in a visual sequence.' },
+    supportingLabel: 'Map tutorial and session results',
     supportingFigures: [
       { src: image('map-tutorial'), width: 1440, height: 1000, alt: 'Tutorial overlay explaining how to navigate the brain map.', caption: 'The map tutorial introduces controls for exploring brain regions.' },
       { src: image('brain-skills-map'), width: 1440, height: 1000, alt: 'Brain Skills Map with a 3D brain model and skill navigation.', caption: 'The Brain Skills Map connects brain regions to skills players can explore.' },

@@ -23,9 +23,9 @@ const study = {
   ],
   demo: { href: 'https://dopamenu.dhruvi.live/', label: 'View hosted demo' },
   film: [
-    { src: image('01-mood'), width: 894, height: 692, alt: 'Mood step with an optional free-text field and preset mood choices.', caption: 'Set preferences' },
-    { src: image('05-stocked-machine'), width: 894, height: 692, alt: 'Stocked activity vending machine with packages on shelves and a touchscreen preview.', caption: 'Browse the machine' },
-    { src: image('07-activity-receipt'), width: 444, height: 739, alt: 'Activity receipt for Make a tiny zine, with an estimate and an expandable source link.', caption: 'Check the receipt' },
+    { src: image('01-mood'), width: 894, height: 692, alt: 'Mood step with an optional free-text field and preset mood choices.', caption: 'An optional mood question starts the preference flow.' },
+    { src: image('05-stocked-machine'), width: 894, height: 692, alt: 'Stocked activity vending machine with packages on shelves and a touchscreen preview.', caption: 'The shelf shows activities that match the chosen limits.' },
+    { src: image('07-activity-receipt'), width: 444, height: 739, alt: 'Activity receipt for Make a tiny zine, with an estimate and an expandable source link.', caption: 'The receipt explains the match and cites the catalog record.' },
   ],
   problem: {
     heading: 'Turn “I have 45 minutes” into something worth doing.',
@@ -40,7 +40,7 @@ const study = {
     heading: 'Make the recommendation traceable.',
     text: 'The receipt links the fun of dispensing a package to a concrete activity. The backend first filters by time, budget, and distance, then ranks eligible records. After a selection, the model explains the match from the selected source. Structured catalog fields supply the duration, price estimate, and source link.',
     evidence: { src: image('07-activity-receipt'), width: 444, height: 739, alt: 'DopaMenu receipt listing Make a tiny zine, 45 minutes, a zero-dollar estimate, and source ACT-32.', caption: 'Source-backed activity receipt · demo only' },
-    supportingLabel: 'See the remaining preference screens, activity details, source and mobile view',
+    supportingLabel: 'Preference screens, activity details, source, and mobile view',
     supportingFigures: [
       { src: image('02-time'), width: 894, height: 692, alt: 'Time step with 45 minutes selected.', caption: 'Time limits the shortlist to activities that fit the available window.' },
       { src: image('03-budget'), width: 894, height: 692, alt: 'Budget step with Free selected.', caption: 'The budget step filters options by the maximum estimated cost.' },

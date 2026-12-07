@@ -35,8 +35,18 @@ description: How Dhruvi Malusare used student research to inform the Funny Money
       <p>The prototype framed budgeting around decisions students already make, such as choosing an affordable activity with friends. The concept paired spending insights with small goals and progress that friends could share. It also explored letting users correct suggested transaction categories when the app misunderstood a purchase.</p>
     </section>
     <section class="dm-section" aria-labelledby="case-section-4">
-      <h2 id="case-section-4">Case study artifact</h2>
+      <h2 id="case-section-4">Budgeting workflow concept</h2>
+      <figure class="dm-funny-money-workflow">
+        <img src="/images/funny-money/budgeting-workflow.webp" width="1200" height="420" loading="lazy" alt="Three steps showing how a student sets a social budget, finds an activity, and reviews spending.">
+        <figcaption>Concept diagram showing how budgeting fits into planning an activity with friends.</figcaption>
+      </figure>
       <p><a class="dm-artifact-link" href="https://dhruvi0805.github.io/final_portfolio/pages/work-funnymoney.html">View the original Funny Money case study</a></p>
     </section>
   </main>
 </div>
+
+<style scoped>
+.dm-funny-money-workflow { margin: 16px 0; }
+.dm-funny-money-workflow img { display: block; width: 100%; height: auto; }
+.dm-funny-money-workflow figcaption { margin-top: 8px; }
+</style>
