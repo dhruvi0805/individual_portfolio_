@@ -1,5 +1,5 @@
 body:has(.dm-portfolio) { background: #f7f5f0; }
-.dm-portfolio { --dm-cream: #f7f5f0; --dm-forest: #10160b; --ink: var(--dm-forest); --cream-shadow: 0 16px 34px #b48d553c; color: var(--ink); background: var(--dm-cream); font-family: Inter, Arial, sans-serif; }
+.dm-portfolio { --dm-cream: #f7f5f0; --dm-forest: #10160b; --dm-accent: #d7da80; --ink: var(--dm-forest); --cream-shadow: 0 16px 34px #b48d553c; color: var(--ink); background: var(--dm-cream); font-family: Inter, Arial, sans-serif; }
 .dm-portfolio *, .dm-portfolio *::before, .dm-portfolio *::after { box-sizing: border-box; }
 .dm-portfolio a { color: inherit; }
 .dm-portfolio a:focus-visible { outline: 3px solid #344b96; outline-offset: 4px; }
@@ -62,7 +62,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   padding-inline: max(clamp(20px, 6vw, 90px), calc((100% - 1240px) / 2));
   border-color: var(--dm-forest);
   background: var(--dm-forest);
-  color: #a8bd78;
+  color: var(--dm-accent);
 }
 .dm-section-dark :is(.dm-meta, .dm-project) { color: inherit; }
 .dm-section-dark .dm-project { border-color: currentColor; box-shadow: none; }
@@ -165,7 +165,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   --dm-strip-opening: clamp(340px, 40svh, 380px);
   --dm-strip-drop: clamp(24px, 2.3vw, 32px);
   --dm-hero-background: var(--dm-forest);
-  --dm-hero-text: #d7da80;
+  --dm-hero-text: var(--dm-accent);
 }
 .dm-film-portfolio > .dm-header {
   position: fixed;
@@ -291,10 +291,10 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   overflow: hidden;
   width: min(calc(100% - 32px), 1120px);
   margin: -98px auto 52px;
-  border: 1px solid #a8bd78;
+  border: 1px solid var(--dm-accent);
   border-radius: 18px;
   background: var(--dm-hero-background);
-  box-shadow: 0 10px 0 -4px #a8bd78, 0 20px 0 -9px var(--dm-hero-background);
+  box-shadow: 0 10px 0 -4px var(--dm-accent), 0 20px 0 -9px var(--dm-hero-background);
   animation: dm-project-card-in 560ms cubic-bezier(.2, .75, .25, 1) both;
 }
 .dm-project-card .dm-case-study .dm-hero h2 {
@@ -307,15 +307,15 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   position: relative;
   display: block;
   margin: 16px 16px 12px auto;
-  border: 1px solid #d7da80;
+  border: 1px solid var(--dm-accent);
   border-radius: 100px;
   padding: 5px 12px;
   background: #10160b;
-  color: #d7da80;
+  color: var(--dm-accent);
   cursor: pointer;
   font-size: .84rem;
 }
-.dm-reel-back:focus-visible { outline: 2px solid #d7da80; outline-offset: 3px; }
+.dm-reel-back:focus-visible { outline: 2px solid var(--dm-accent); outline-offset: 3px; }
 
 @keyframes dm-project-card-in {
   from { opacity: 0; transform: translateY(45px); }
