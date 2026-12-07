@@ -57,6 +57,17 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
 .dm-resume-grid p, .dm-resume-grid li { margin: 8px 0 18px; }
 .dm-contact h2 span,
 .dm-film-portfolio .dm-logo span { color: #a13761; }
+.dm-section-dark {
+  width: 100%;
+  padding-inline: max(clamp(20px, 6vw, 90px), calc((100% - 1240px) / 2));
+  border-color: var(--dm-forest);
+  background: var(--dm-forest);
+  color: #a8bd78;
+}
+.dm-section-dark :is(.dm-meta, .dm-project) { color: inherit; }
+.dm-section-dark .dm-project { border-color: currentColor; box-shadow: none; }
+.dm-section-dark.dm-contact h2 span,
+.dm-section-dark a:focus-visible { color: inherit; outline-color: currentColor; }
 .dm-contact-links { display: flex; flex-wrap: wrap; gap: 12px 23px; margin-top: 16px; }
 @media (max-width: 730px) {
   .dm-hero { grid-template-columns: 1fr; min-height: auto; padding-top: 44px; padding-bottom: 24px; }

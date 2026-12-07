@@ -130,8 +130,8 @@ onUnmounted(() => {
         </component>
       </div>
     </div>
-    <div v-show="selected === null" class="project-film-details">
-      <div class="project-film-caption">
+    <div class="project-film-details">
+      <div v-show="selected === null" class="project-film-caption">
         <strong>{{ active.title }}</strong>
         <span>{{ active.caption }}</span>
       </div>
@@ -150,7 +150,6 @@ onUnmounted(() => {
 .is-selected .project-film-band {
   top: calc(var(--dm-strip-center) - var(--dm-half-strip) - clamp(20px, 4svh, 65px));
   transform: scale(1.28);
-  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .project-film-band { transition: none; }
@@ -187,5 +186,22 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
 .project-film-caption strong { font-size: clamp(1.25rem, 2.1vw, 1.9rem); line-height: 1.2; letter-spacing: -.04em; }
 .project-film-caption > span { font-size: .9rem; color: inherit; }
 .project-film-controls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 12px 12px 0; pointer-events: auto; font-size: .84rem; }
+.is-selected .project-film-details {
+  inset: 70px 0 auto;
+  z-index: 4;
+}
+.is-selected .project-film-controls:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.is-selected .project-film-controls:focus-within {
+  width: fit-content;
+  margin-inline: auto;
+  background: var(--dm-hero-background);
+  border-radius: 16px;
+}
 .project-film-controls :is(a, button) { padding: 5px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 </style>

@@ -306,11 +306,11 @@ export function mountFilmReel(
         }
       }
     }
-    const autoplay = loaded && intro === null && !drag && !selection;
+    const autoplay = loaded && intro === null && !drag && (!selection || selection.opened);
     const targetDrift = autoplay ? -24 : 0;
     const driftResponse = 1 - Math.exp(-dt * 9);
     drift += (targetDrift - drift) * driftResponse;
-    if (!drag && !selection) {
+    if (!drag && (!selection || selection.opened)) {
       const friction = 0.94 ** k;
       x += v * (1 - friction) / -Math.log(0.94) + drift * dt;
       v *= friction;
@@ -320,19 +320,21 @@ export function mountFilmReel(
     vel += (Math.max(-10, Math.min(10, v + pullVelocity)) - vel) * (1 - 0.88 ** k);
     if (selection) {
       selection.elapsed += dt * 1000;
-      const progress = Math.min(1, selection.elapsed / centerDuration);
-      const ease = progress * progress * (3 - 2 * progress);
-      const offset = mod(selection.slot + selection.origin + slots / 2, slots) - slots / 2;
-      x = (selection.origin - offset * ease) * unit;
-      if (progress === 1 && !selection.opened) {
-        selection.opened = true;
-        openProject(selection.slot % n);
+      if (!selection.opened) {
+        const progress = Math.min(1, selection.elapsed / centerDuration);
+        const ease = progress * progress * (3 - 2 * progress);
+        const offset = mod(selection.slot + selection.origin + slots / 2, slots) - slots / 2;
+        x = (selection.origin - offset * ease) * unit;
+        if (progress === 1) {
+          selection.opened = true;
+          openProject(selection.slot % n);
+        }
       }
     }
     for (let s = 0; s < slots; s++) along[s] = centre(s, pull);
     // A stationary mouse highlights whichever frame has scrolled under it.
     let target = -1;
-    if (loaded && intro === null && pointer && !drag && !selection) {
+    if (loaded && intro === null && pointer && !drag) {
       const p = local(pointer);
       target = pick(p.x, p.y);
     }
@@ -461,10 +463,10 @@ export function mountFilmReel(
 
   const local = (e: PointerEvent | MouseEvent) => {
     const r = el.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return { x: (e.clientX - r.left) * width / r.width, y: (e.clientY - r.top) * height / r.height };
   };
   const down = (e: PointerEvent) => {
-    if (!loaded || selection || intro !== null || gl.isContextLost() || e.button !== 0 || !e.isPrimary) return;
+    if (!loaded || intro !== null || gl.isContextLost() || e.button !== 0 || !e.isPrimary) return;
     drag = { start: e.clientX, x, last: e.clientX, t: performance.now() };
     moved = false;
     v = 0;
@@ -473,8 +475,10 @@ export function mountFilmReel(
     if (pointer && e.pointerType === "mouse") pointer = e;
     if (!drag || !e.isPrimary) return;
     const dx = e.clientX - drag.start;
+    const scale = el.getBoundingClientRect().width / width;
     if (Math.abs(dx) > 6 && !moved) {
       moved = true;
+      if (selection && !selection.opened) selection = undefined;
       // Keeps the drag when the pointer leaves the reel; a pointer that's already gone drags without it.
       try {
         host.setPointerCapture(e.pointerId);
@@ -484,11 +488,11 @@ export function mountFilmReel(
     if (!moved) return;
     const now = performance.now();
     const elapsed = Math.max(now - drag.t, 1);
-    const speed = ((e.clientX - drag.last) / elapsed) * 16;
+    const speed = ((e.clientX - drag.last) / (elapsed * scale)) * 16;
     v += (Math.max(-40, Math.min(40, speed)) - v) * (1 - Math.exp(-elapsed / 28));
     drag.last = e.clientX;
     drag.t = now;
-    x = drag.x + dx;
+    x = drag.x + dx / scale;
   };
   const up = (e: PointerEvent) => {
     if (!e.isPrimary || !drag) return;
@@ -509,10 +513,6 @@ export function mountFilmReel(
 
   const selectProject = (event: Event) => {
     if (!loaded || intro !== null || gl.isContextLost()) return;
-    if (selection) {
-      event.preventDefault();
-      return;
-    }
     const index = (event as CustomEvent<number>).detail;
     let closest = index;
     for (let slot = index + n; slot < slots; slot += n) {
@@ -523,7 +523,7 @@ export function mountFilmReel(
   };
 
   const click = (e: MouseEvent) => {
-    if (!loaded || selection || intro !== null || gl.isContextLost() || moved) return;
+    if (!loaded || intro !== null || gl.isContextLost() || moved) return;
     const p = local(e);
     const k = pick(p.x, p.y);
     if (k < 0) return;
@@ -538,8 +538,9 @@ export function mountFilmReel(
   };
   // Sideways swipes only; the page keeps its vertical scroll.
   const wheel = (e: WheelEvent) => {
-    if (!loaded || selection || intro !== null || gl.isContextLost() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (!loaded || intro !== null || gl.isContextLost() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
+    if (selection && !selection.opened) selection = undefined;
     v = Math.max(-40, Math.min(40, v - e.deltaX * 0.08));
   };
   const enter = (e: PointerEvent) => {

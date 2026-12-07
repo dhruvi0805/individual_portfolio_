@@ -59,15 +59,18 @@ let stopTracking
 onMounted(() => {
   const resume = document.getElementById('resume-draft')
   const contact = document.getElementById('contact')
+  const darkSections = [hero.value, document.getElementById('selected-work'), contact]
   let frame = 0
 
   function update() {
     frame = 0
     const viewport = document.documentElement
     const navBounds = nav.value.getBoundingClientRect()
-    const heroBounds = hero.value.getBoundingClientRect()
     const navCenter = navBounds.top + navBounds.height / 2
-    navOverHero.value = heroBounds.top <= navCenter && navCenter < heroBounds.bottom
+    navOverHero.value = darkSections.some(section => {
+      const bounds = section.getBoundingClientRect()
+      return bounds.top <= navCenter && navCenter < bounds.bottom
+    })
     const threshold = Math.max(96, navBounds.bottom + 24)
     const atBottom = window.scrollY > 0 && window.scrollY + viewport.clientHeight >= viewport.scrollHeight - 2
     if (contact.getBoundingClientRect().top <= threshold || atBottom) activeSection.value = 'contact'
@@ -136,7 +139,7 @@ function revealOnKeyboardFocus(event) {
         </div>
       </div>
     </section>
-    <section class="dm-section" id="selected-work" aria-labelledby="dm-projects">
+    <section class="dm-section dm-section-dark" id="selected-work" aria-labelledby="dm-projects">
       <h2 id="dm-projects">Selected work</h2>
       <div class="dm-projects">
         <article class="dm-project">
@@ -167,7 +170,7 @@ function revealOnKeyboardFocus(event) {
         </ul></div>
       </div>
     </section>
-    <section class="dm-section dm-contact" id="contact" aria-labelledby="dm-contact">
+    <section class="dm-section dm-section-dark dm-contact" id="contact" aria-labelledby="dm-contact">
       <h2 id="dm-contact">Let's talk<span aria-hidden="true">.</span></h2>
       <p>I’m based in Newark, NJ, and interested in UX research, product design, and AI-enabled operations.</p>
       <div class="dm-contact-links"><a href="https://www.linkedin.com/in/dhruvi-malusare/">Message me on LinkedIn ↗</a><a href="https://github.com/dhruvi0805">GitHub ↗</a></div>

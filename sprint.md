@@ -1,3 +1,27 @@
+# Sprint — Keep the reel interactive and update section colors
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+
+## Reel interaction
+
+Keep the full reel moving and interactive while a case study card is open. Restore autoplay after the brief centering motion, and keep drag and hit testing active as the reel lifts and enlarges. A click should select the project in the frame currently under the pointer. Keep the existing lift, zoom, card reveal, and scroll behavior.
+
+When someone clicks another project, replace the open case study with the newly selected one. Keep one case study card visible at a time. Keep all projects selectable by keyboard and preserve the reduced-motion fallback.
+
+## Section colors
+
+Give **Selected work** and **Let’s talk** full-width dark-green backgrounds (`#10160B`). Use light green (`#A8BD78`) for headings, text, links, and accents. Keep project images and interactions intact. Check that links, hover states, and keyboard focus are easy to distinguish.
+
+## Acceptance checks
+
+- [ ] The reel continues moving after a card opens and remains draggable. Visible frames stay clickable throughout the selected state.
+- [ ] Selecting a different project updates the card on the same page and preserves the existing zoom and reveal.
+- [ ] Both sections use the dark-green and light-green palette on desktop and mobile.
+- [ ] Verify the local preview and run the production build and `git diff --check`.
+
+---
+
 # Sprint — NeuroNet and DopaMenu case studies
 
 - **Status** Planned
