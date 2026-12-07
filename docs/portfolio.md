@@ -1,7 +1,7 @@
 ---
 title: Dhruvi Malusare | Portfolio
 layout: false
-description: Selected work in UX research, product design, and operations by Dhruvi Malusare.
+description: AI product design and UX work by Dhruvi Malusare.
 ---
 
 <script setup>
@@ -116,7 +116,7 @@ function revealOnKeyboardFocus(event) {
       <div class="dm-intro">
         <div class="dm-intro-copy">
           <h1 id="dm-name">Dhruvi Malusare</h1>
-          <p>UX researcher and product designer.</p>
+          <p>AI Product Designer · UX</p>
         </div>
       </div>
       <FilmReel :skip-entrance="entrance !== 'opening'" :selected="selectedProject" @entrance-finished="finishEntrance" @project-selected="openProject" />
@@ -133,9 +133,9 @@ function revealOnKeyboardFocus(event) {
           <p>Major: Human Computer Interaction<br>Minor: Business</p>
         </div>
         <div>
-          <p>I work at the intersection of design, systems thinking, and operations analysis. I specialize in identifying inefficiencies in workflows and rebuilding processes from the ground up to make them more efficient, scalable, and intuitive.</p>
-          <p>I approach problems by first breaking down how a system actually functions, then redesigning it to remove friction and improve clarity. In previous roles, I've built and optimized Excel-based workflows and operational systems to streamline processes and improve day-to-day efficiency.</p>
-          <p>Alongside my operations experience, I bring a strong foundation in UX and product design, allowing me to translate complex systems into user-centered experiences. I'm particularly interested in roles in UX research, UX engineering, product design, and product/operations management where I can combine systems thinking with design to build better tools and workflows.</p>
+          <p>I use UX research to understand how people work, then design and test AI-enabled products and workflows.</p>
+          <p>Systems design and operations analysis help me map how work gets done, find bottlenecks, and design tools around the decisions people need to make.</p>
+          <p>When I design with AI, I want people to understand why a suggestion appeared and decide whether it works for them. In DopaMenu, I designed an activity receipt that explains why a pick fits and links to the catalog record behind it. That project shaped how I think about making AI recommendations easy to check before acting on them.</p>
         </div>
       </div>
     </section>
@@ -152,7 +152,7 @@ function revealOnKeyboardFocus(event) {
         </article>
         <article class="dm-project">
           <img class="dm-project-image" src="./case-studies/dopamenu.webp" alt="" loading="lazy">
-          <div class="dm-project-body"><h3>DopaMenu</h3><p class="dm-meta">Activity discovery · Vending machine interface</p><p>A vending machine interface for discovering activities. Each shelf item offers a different idea, with details such as cost and time shown in the preview panel.</p><a href="./case-studies/dopamenu.html">Read the DopaMenu case study</a></div>
+          <div class="dm-project-body"><h3>DopaMenu</h3><p class="dm-meta">AI product design · Activity discovery</p><p>An AI-enabled vending machine that turns preferences into an activity shortlist. Each receipt explains why the pick fits and links to the catalog record behind it.</p><a href="./case-studies/dopamenu.html">Read the DopaMenu case study</a></div>
         </article>
       </div>
     </section>
@@ -172,7 +172,7 @@ function revealOnKeyboardFocus(event) {
     </section>
     <section class="dm-section dm-section-dark dm-contact" id="contact" aria-labelledby="dm-contact">
       <h2 id="dm-contact">Let's talk<span aria-hidden="true">.</span></h2>
-      <p>I’m based in Newark, NJ, and interested in UX research, product design, and AI-enabled operations.</p>
+      <p>I’m based in Newark, NJ, and interested in AI product design and UX roles that involve complex workflows.</p>
       <div class="dm-contact-links"><a href="https://www.linkedin.com/in/dhruvi-malusare/">Message me on LinkedIn ↗</a><a href="https://github.com/dhruvi0805">GitHub ↗</a></div>
     </section>
   </main>

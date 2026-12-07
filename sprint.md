@@ -1,3 +1,31 @@
+# Sprint — AI product design and UX positioning
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+
+## Positioning and navigation
+
+- Lead with **AI Product Designer · UX** in the portfolio hero. Suggested supporting line: “I use UX research to understand how people work, then design and test AI-enabled products and workflows.”
+- Align the portfolio intro and contact copy with that headline. Present systems design and operations analysis as capabilities that inform the work.
+- Rename **Portfolio plan** to **Portfolio** on the VitePress homepage and in research navigation. Update the homepage description to point readers to the finished case studies. Verify the peer-review repository and issues links against the repository intended for submissions.
+- Rewrite the DopaMenu teaser to show the AI design decisions upfront. Mention the preference-based shortlist, the receipt that explains the match, and the link to the underlying catalog record. Keep the archived hosted checks distinct from the expanded prototype shown in the screenshots.
+- Keep DoorDash as the AI product design example, Palantir as the engineering benchmark, and Accenture as the AI-enabled operations example. Add an AI enablement analyst posting as a comparison, with a verification date and a short note on which skills it tests.
+
+## Case study images
+
+- Update the shared case study layout so screenshot-only links render as inline figures with a short caption explaining what each image shows. Apply this to NeuroNet, DopaMenu, and Bench & Bolt, including the Bench & Bolt earnings capture.
+- Keep supporting screenshots inside the existing expandable evidence areas so the main story stays easy to scan. Supply meaningful alt text, reserve image space with dimensions, and lazy-load supporting screenshots. Keep demo, source, repository, and verification links as links.
+- Use the same figures and captions in standalone case studies and in studies opened from the portfolio reel. Keep the existing filmstrip and case study layout.
+
+## Acceptance checks
+
+- [ ] The portfolio hero leads with AI product design and UX, and the intro, contact copy, and DopaMenu teaser support that positioning.
+- [ ] Research navigation describes the finished portfolio accurately. Employer examples identify the kind of work and cite a checked source.
+- [ ] Every supporting screenshot is visible as an image with a caption when its evidence section is opened. On desktop and mobile, the images stay legible and the text links remain usable.
+- [ ] Check the standalone and inline studies, then run the production build and `git diff --check`.
+
+---
+
 # Sprint — Keep the reel interactive and update section colors
 
 - **Status** Planned

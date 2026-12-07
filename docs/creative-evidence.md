@@ -23,8 +23,8 @@ Use **attempted** for a check you tried without confirming the outcome. Use **ob
 
 Status: awaiting a classmate walkthrough.
 
-Ask the reviewer to open one original source, explain why the journal was chosen, and identify one assumption or confusing step. Ask them to record specific feedback in [GitHub Issues](https://github.com/dhruvi0805/portfolio_IS218/issues). Reply with your decision to implement, investigate, defer, or decline and your reasoning. Link accepted changes and verification, ask the reviewer to retry, and record the result before closing a resolved issue. Leave unfinished issues open with a next step. Participate as an owner and a reviewer.
+Ask the reviewer to open one original source, explain why the journal was chosen, and identify one assumption or confusing step. Ask them to record specific feedback in [GitHub Issues](https://github.com/dhruvi0805/individual_portfolio_/issues). Reply with your decision to implement, investigate, defer, or decline and your reasoning. Link accepted changes and verification, ask the reviewer to retry, and record the result before closing a resolved issue. Leave unfinished issues open with a next step. Participate as an owner and a reviewer.
 
 ## Related research
 
-[Portfolio Plan career research](./comparison.md)
+[Portfolio career research](./comparison.md)
