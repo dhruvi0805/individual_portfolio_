@@ -39,11 +39,27 @@ Possible short stories to develop from real projects: a research finding that ch
 - Have the reviewer record a specific finding in a GitHub issue. Reply with the decision and reasoning, link any accepted documentation change and its verification, then ask the reviewer to retry before closing a resolved issue.
 - Keep the full career reflection and personal eligibility circumstances in private Canvas. Include a transcript if adding audio.
 
-### Run and deploy the site
+## Development and testing
 
-Run npm install and then npm run dev. Open the URL printed by VitePress. Run npm run build to verify the production build.
+Use Node.js 24 LTS and npm. Install dependencies with `npm ci` and run `npm run dev` for the VitePress development server.
 
-In GitHub, set Settings → Pages → Source to GitHub Actions. The Pages workflow deploys pushes to main or can be run manually from Actions.
+Run the complete quality suite locally from the repository root:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm run test:run
+npm run build
+npm run test:e2e
+```
+
+On Linux hosts that need Chromium system dependencies, use `npx playwright install --with-deps chromium`. `npm run test` starts Vitest in watch mode. `npm run build` writes the GitHub Pages site to `docs/.vitepress/dist`. Playwright starts its own production preview and exercises both mobile and desktop. `npm run test:a11y` runs the Axe subset against an existing production build. Axe scans WCAG 2.2 AA and earlier applicable tags. Serious and critical violations fail the suite. Playwright stores its report in `playwright-report/`.
+
+The **Deploy VitePress to GitHub Pages** workflow runs the complete suite on pull requests into `main`, pushes to `main`, and manual runs. Set **Settings → Pages → Source** to **GitHub Actions**. Only successful runs on `main` publish the built artifact at `/individual_portfolio_/`. Pull requests and non-main manual runs execute checks without publishing.
+
+The production build passed before the testing sprint. Initial Axe scans found that portfolio monogram labels omitted their visible text and that the VitePress search keycaps disagreed with the button name. The current markup includes the monogram in the accessible label and exposes the search shortcut separately. The current project galleries display captioned evidence directly, so the browser suite checks visible evidence and inline project selection.
 
 ## Visual alternatives in practice
 

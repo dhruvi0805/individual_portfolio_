@@ -49,7 +49,7 @@ watch(() => props.selected, (index, previous) => {
   if (previous === null) return
   band.value?.dispatchEvent(new Event('filmclose'))
   canvasSelection.value = false
-  controls.value?.querySelectorAll('button, a')[previous]?.focus({ preventScroll: true })
+  controls.value?.querySelectorAll<HTMLElement>('button, a')[previous]?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
 function updateStaticCaption() {

@@ -81,6 +81,14 @@ export function useKeyboardNavigation() {
     let dismissOutline: HTMLElement | undefined
 
     function syncPanels() {
+      // The visible keycaps are decorative. Expose the shortcut on the search button.
+      const searchButton = document.querySelector('.DocSearch-Button')
+      const shortcut = searchButton?.querySelector('.DocSearch-Button-Keys')
+      if (shortcut && !shortcut.hasAttribute('aria-hidden')) {
+        shortcut.setAttribute('aria-hidden', 'true')
+        shortcut.querySelector('kbd:last-child')?.replaceChildren()
+        searchButton?.setAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+      }
       const panel = currentPanel()
       if (panel?.root.classList.contains('VPLocalSearchBox')) {
         const search = panel.root
@@ -176,6 +184,7 @@ export function useKeyboardNavigation() {
       }
     }
 
+    syncPanels()
     const observer = new MutationObserver(syncPanels)
     observer.observe(document.body, {
       childList: true,
