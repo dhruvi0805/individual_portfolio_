@@ -5,8 +5,8 @@ import benchImage from '../../case-studies/bench-and-bolt-logo.webp'
 import dopaImage from '../../case-studies/dopamenu.webp'
 import { FILM_BORDER_COLOR, FILM_BORDER_WIDTH, mountFilmReel } from './film-reel'
 
-const props = defineProps<{ skipEntrance: boolean }>()
-const emit = defineEmits<{ entranceFinished: [animate: boolean] }>()
+const props = defineProps<{ skipEntrance: boolean; selected: number | null }>()
+const emit = defineEmits<{ entranceFinished: [animate: boolean]; projectSelected: [index: number] }>()
 const fallbackBorder = FILM_BORDER_WIDTH + 'px solid ' + FILM_BORDER_COLOR
 
 const projects = [
@@ -23,16 +23,28 @@ const canvas = ref<HTMLCanvasElement>()
 const fallback = ref<HTMLDivElement>()
 const current = ref(0)
 const ready = ref(false)
+const interactive = ref(false)
+const canvasSelection = ref(false)
+const controls = ref<HTMLDivElement>()
 const active = computed(() => projects[current.value])
 let cleanup: (() => void) | undefined
 let motion: MediaQueryList | undefined
 
 function selectProject(event: MouseEvent, index: number) {
-  if (!ready.value || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-  if (!band.value?.dispatchEvent(new CustomEvent('filmselect', { detail: index, cancelable: true }))) {
-    event.preventDefault()
-  }
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  const handled = ready.value && band.value?.dispatchEvent(
+    new CustomEvent('filmselect', { detail: index, cancelable: true }),
+  ) === false
+  if (!handled) emit('projectSelected', index)
 }
+
+watch(() => props.selected, (index, previous) => {
+  if (index !== null || previous === null) return
+  band.value?.dispatchEvent(new Event('filmclose'))
+  canvasSelection.value = false
+  controls.value?.querySelectorAll('button, a')[previous]?.focus()
+}, { flush: 'post' })
 
 function updateStaticCaption() {
   const track = fallback.value
@@ -58,7 +70,7 @@ watch(fallback, (track) => {
   updateStaticCaption()
 }, { flush: 'post' })
 
-function start(returnIndex = -1) {
+function start() {
   cleanup?.()
   cleanup = undefined
   ready.value = false
@@ -73,11 +85,15 @@ function start(returnIndex = -1) {
     (value) => {
       if (value) current.value = 0
       ready.value = value
+      if (!value) canvasSelection.value = false
       if (!value) emit('entranceFinished', false)
     },
     () => props.skipEntrance,
     () => emit('entranceFinished', true),
-    returnIndex,
+    (index) => {
+      canvasSelection.value = true
+      emit('projectSelected', index)
+    },
   )
   if (!cleanup) emit('entranceFinished', false)
 }
@@ -85,16 +101,10 @@ function start(returnIndex = -1) {
 const restart = () => start()
 
 onMounted(() => {
+  interactive.value = true
   motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', restart)
-  const url = new URL(window.location.href)
-  const returnIndex = projects.findIndex(project => project.slug === url.searchParams.get('reel'))
-  if (returnIndex >= 0) {
-    url.searchParams.delete('reel')
-    window.history.replaceState(window.history.state, '', url)
-    emit('entranceFinished', false)
-  }
-  start(returnIndex)
+  start()
 })
 onUnmounted(() => {
   staticResize?.disconnect()
@@ -104,23 +114,24 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="project-film" aria-label="Featured projects">
+  <section class="project-film" :class="{ 'is-selected': selected !== null }" aria-label="Featured projects">
     <div ref="band" class="project-film-band" :class="{ 'is-ready': ready }" @filmrestore="restart">
-      <canvas ref="canvas" aria-hidden="true"></canvas>
-      <div v-if="!ready" ref="fallback" class="project-film-fallback" :style="{ border: fallbackBorder, '--dm-film-border-color': FILM_BORDER_COLOR }" @scroll.passive="updateStaticCaption">
-        <a v-for="project in projects" :key="project.slug" :href="project.href" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame">
+      <canvas v-show="selected === null || canvasSelection" ref="canvas" aria-hidden="true"></canvas>
+      <div v-if="selected !== null && !canvasSelection" class="project-film-selected-frame"><img :src="projects[selected].src" alt=""></div>
+      <div v-else-if="!ready" ref="fallback" class="project-film-fallback" :style="{ border: fallbackBorder, '--dm-film-border-color': FILM_BORDER_COLOR }" @scroll.passive="updateStaticCaption">
+        <component :is="interactive ? 'button' : 'a'" v-for="(project, index) in projects" :key="project.slug" :type="interactive ? 'button' : undefined" :href="interactive ? undefined : project.href" @click="selectProject($event, index)" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame">
           <img v-if="project.src" :src="project.src" alt="">
           <span v-else :style="{ backgroundColor: project.color }">{{ project.title }}</span>
-        </a>
+        </component>
       </div>
     </div>
-    <div class="project-film-details">
+    <div v-show="selected === null" class="project-film-details">
       <div class="project-film-caption">
         <strong>{{ active.title }}</strong>
         <span>{{ active.caption }}</span>
       </div>
-      <div class="project-film-controls">
-        <a v-for="(project, index) in projects" :key="project.slug" :href="project.href" @click="selectProject($event, index)">{{ project.title }} <span aria-hidden="true">↗</span></a>
+      <div ref="controls" class="project-film-controls">
+        <component :is="interactive ? 'button' : 'a'" v-for="(project, index) in projects" :key="project.slug" :type="interactive ? 'button' : undefined" :href="interactive ? undefined : project.href" @click="selectProject($event, index)">{{ project.title }} <span aria-hidden="true">↗</span></component>
       </div>
     </div>
   </section>
@@ -130,6 +141,26 @@ onUnmounted(() => {
 .project-film { position: absolute; inset: 0; min-width: 0; text-align: center; pointer-events: none; }
 .project-film-band { position: absolute; inset: calc(var(--dm-strip-center) - var(--dm-half-strip)) 0 auto; isolation: isolate; height: var(--dm-strip-height); pointer-events: auto; }
 .project-film-band[data-viewport-transition] { z-index: 3; }
+.project-film-band { transition: top 560ms cubic-bezier(.2, .75, .25, 1), transform 560ms cubic-bezier(.2, .75, .25, 1); }
+.is-selected .project-film-band {
+  top: calc(var(--dm-strip-center) - var(--dm-half-strip) - clamp(20px, 4svh, 65px));
+  transform: scale(1.28);
+  pointer-events: none;
+}
+.project-film-selected-frame {
+  display: grid;
+  place-items: center;
+  width: min(66vw, 360px);
+  height: 100%;
+  margin-inline: auto;
+  padding: 14px;
+  border: 1px solid var(--dm-hero-text);
+  background: #000;
+}
+.project-film-selected-frame img { width: 100%; max-height: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .project-film-band { transition: none; }
+}
 .project-film-band.is-ready { cursor: grab; touch-action: pan-y; user-select: none; }
 .project-film-band[data-dragging].is-ready { cursor: grabbing; }
 .project-film-band[data-over].is-ready:not([data-dragging]) { cursor: pointer; }
@@ -154,11 +185,13 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
 }
 .project-film-frame > * { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
 .project-film-frame > span { display: grid; place-items: center; font-size: clamp(1.25rem, 3vw, 2rem); font-weight: 900; }
+.project-film :is(.project-film-frame, .project-film-controls button) { cursor: pointer; }
+.project-film :is(.project-film-frame, .project-film-controls button):focus-visible { outline: 2px solid var(--dm-hero-text); }
 .project-film-frame:focus-visible { outline-offset: -4px; }
 .project-film-details { position: absolute; inset: calc(var(--dm-strip-center) + var(--dm-half-strip) + clamp(26px, 4vh, 45px)) 0 auto; }
 .project-film-caption { display: grid; gap: 4px; margin-inline: 16px; }
 .project-film-caption strong { font-size: clamp(1.25rem, 2.1vw, 1.9rem); line-height: 1.2; letter-spacing: -.04em; }
 .project-film-caption > span { font-size: .9rem; color: inherit; }
 .project-film-controls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 12px 12px 0; pointer-events: auto; font-size: .84rem; }
-.project-film-controls a { padding: 5px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.project-film-controls :is(a, button) { padding: 5px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 </style>

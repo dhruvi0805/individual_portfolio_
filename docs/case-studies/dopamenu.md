@@ -6,11 +6,12 @@ description: A vending machine interface for discovering activities.
 
 <script setup>
 import ReelBackLink from '../.vitepress/theme/ReelBackLink.vue'
+const props = defineProps({ embedded: Boolean })
 </script>
 
 <div class="dm-portfolio dm-case-study">
-  <a class="dm-skip" href="#main-content">Skip to content</a>
-  <header class="dm-header">
+  <a v-if="!props.embedded" class="dm-skip" href="#main-content">Skip to content</a>
+  <header v-if="!props.embedded" class="dm-header">
     <a class="dm-logo" href="../portfolio.html" aria-label="Dhruvi Malusare, portfolio home">d.</a>
     <nav class="dm-nav" aria-label="Portfolio navigation">
       <a href="../portfolio.html#selected-work">Selected Work</a>
@@ -18,11 +19,11 @@ import ReelBackLink from '../.vitepress/theme/ReelBackLink.vue'
       <a href="../portfolio.html#contact">Contact</a>
     </nav>
   </header>
-  <main id="main-content" tabindex="-1">
+  <component :is="props.embedded ? 'div' : 'main'" :id="props.embedded ? undefined : 'main-content'" :tabindex="props.embedded ? undefined : -1">
     <header class="dm-hero">
       <div>
         <p class="dm-meta">Activity discovery · Vending machine interface</p>
-        <h1>DopaMenu</h1>
+        <component :is="props.embedded ? 'h2' : 'h1'">DopaMenu</component>
       </div>
     </header>
     <section class="dm-section" aria-labelledby="dopamenu-interface">
@@ -33,6 +34,6 @@ import ReelBackLink from '../.vitepress/theme/ReelBackLink.vue'
         <figcaption>The activity shelf, price labels, and selected item preview.</figcaption>
       </figure>
     </section>
-  </main>
-  <footer class="dm-section"><ReelBackLink project="dopamenu" /></footer>
+  </component>
+  <footer v-if="!props.embedded" class="dm-section"><ReelBackLink /></footer>
 </div>

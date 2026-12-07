@@ -16,11 +16,12 @@ const employeeDashboard = withBase('/images/bench-and-bolt/employee-dashboard-pr
 const mobileDetails = withBase('/images/bench-and-bolt/employee-grouped-details-mobile.webp')
 const groupedDetails = withBase('/images/bench-and-bolt/employee-grouped-details-preview.webp')
 const earlierDetails = withBase('/images/bench-and-bolt/employee-request-preview.webp')
+const props = defineProps({ embedded: Boolean })
 </script>
 
 <div class="dm-portfolio bench-study">
-  <a class="dm-skip" href="#main-content">Skip to content</a>
-  <header class="bench-header">
+  <a v-if="!props.embedded" class="dm-skip" href="#main-content">Skip to content</a>
+  <header v-if="!props.embedded" class="bench-header">
     <a class="bench-monogram" href="../portfolio.html" aria-label="Dhruvi Malusare, portfolio home">d.</a>
     <nav class="bench-nav" aria-label="Portfolio navigation">
       <a class="bench-projects" href="../portfolio.html#selected-work">Projects</a>
@@ -28,11 +29,11 @@ const earlierDetails = withBase('/images/bench-and-bolt/employee-request-preview
       <a href="../portfolio.html#contact">Contact</a>
     </nav>
   </header>
-  <main id="main-content" tabindex="-1">
-    <section class="bench-hero bench-wrap" aria-labelledby="bench-title">
+  <component :is="props.embedded ? 'div' : 'main'" :id="props.embedded ? undefined : 'main-content'" :tabindex="props.embedded ? undefined : -1">
+    <section class="bench-hero bench-wrap" :class="{ 'bench-inline-hero': props.embedded }" aria-labelledby="bench-title">
       <div class="bench-hero-copy">
         <p class="bench-label">Case study / Systems design</p>
-        <h1 id="bench-title">Bench &amp; Bolt</h1>
+        <component :is="props.embedded ? 'h2' : 'h1'" id="bench-title">Bench &amp; Bolt</component>
         <p class="bench-deck">A bike repair tracker that connects rider intake, the shop queue, and completed-job earnings.</p>
         <dl class="bench-meta">
           <div><dt>Contributor</dt><dd>Dhruvi Malusare</dd></div>
@@ -41,9 +42,9 @@ const earlierDetails = withBase('/images/bench-and-bolt/employee-request-preview
         </dl>
         <a class="bench-cta" href="https://apink634.github.io/is218-bench-bolt/">View project demo <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="bench-reel" aria-hidden="true"><span></span></div>
+      <div v-if="!props.embedded" class="bench-reel" aria-hidden="true"><span></span></div>
     </section>
-    <div class="bench-film" aria-label="Three views of the repair workflow">
+    <div v-if="!props.embedded" class="bench-film" aria-label="Three views of the repair workflow">
       <figure>
         <a :href="customerIntake"><img :src="customerIntake" width="920" height="1600" alt="Rider intake form with repair options and a running total."></a>
         <figcaption>Rider intake</figcaption>
@@ -100,8 +101,8 @@ const earlierDetails = withBase('/images/bench-and-bolt/employee-request-preview
         <li><a href="https://github.com/apink634/is218-bench-bolt">Source repository</a></li>
       </ul>
     </section>
-  </main>
-  <footer class="bench-footer bench-wrap"><ReelBackLink project="bench-and-bolt" /></footer>
+  </component>
+  <footer v-if="!props.embedded" class="bench-footer bench-wrap"><ReelBackLink /></footer>
 </div>
 
 <style scoped>
@@ -125,9 +126,10 @@ const earlierDetails = withBase('/images/bench-and-bolt/employee-request-preview
 .bench-nav .bench-projects:focus-visible,
 .bench-cta:focus-visible { outline-color: #fff; }
 .bench-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 27%); gap: 24px; align-items: center; padding-block: clamp(38px, 7vw, 94px) clamp(35px, 6vw, 78px); }
+.bench-inline-hero { grid-template-columns: 1fr; }
 .bench-label, .bench-meta dt, figcaption { color: var(--bench-yellow); font: 600 .8rem/1.4 ui-monospace, monospace; }
 .bench-label, .bench-meta dt { letter-spacing: .075em; text-transform: uppercase; }
-.bench-hero h1 { margin-block: 8px 16px; font-size: clamp(3.2rem, 9vw, 8rem); font-weight: 900; line-height: .9; letter-spacing: -.07em; word-spacing: .07em; }
+.bench-hero :is(h1, h2) { margin-block: 8px 16px; font-size: clamp(3.2rem, 9vw, 8rem); font-weight: 900; line-height: .9; letter-spacing: -.07em; word-spacing: .07em; }
 .bench-deck { max-width: 35ch; font-size: clamp(1.05rem, 2vw, 1.42rem); line-height: 1.4; }
 .bench-meta { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-block: 22px; }
 .bench-meta dd { margin: 3px 0 0; font-size: .9rem; }

@@ -1,3 +1,25 @@
+# Sprint — Stacked reel and inline case study
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+- **Scope** Portfolio hero and selected-project reveal
+
+## Interaction
+
+1. **Center the selection.** On click or keyboard activation, bring the selected project frame to the center by moving the film within the reel. Stop the reel’s idle drift once the selection is made. Remove the viewport pan and blur-to-black transition.
+2. **Lift and enlarge the reel.** Move the reel upward as it grows from the selected frame’s center. Use subtle parallax: the frame artwork zooms slightly faster than the reel border while the case study card rises behind it. Keep the surrounding page and decorative elements stationary.
+3. **Reveal one case study.** Show the selected project beneath the raised reel in a layered, stacked-card composition. Keep the selected image in the top card and place the case study title and content in the card below. Hide neighboring frames and render only the clicked project’s case study. Reuse existing content and keep the visitor on the portfolio page.
+4. **Return to the reel.** Add a visible **Back to reel** control that collapses the case study, restores the full reel, and returns keyboard focus to the project that opened it.
+
+## Acceptance checks
+
+- [ ] Selecting a frame centers it inside the reel, then lifts and enlarges the reel. The viewport stays still and the screen stays clear.
+- [ ] The selected project is the only project shown in the stacked view. Its case study appears below the artwork without leaving the portfolio.
+- [ ] Returning to the reel allows another project to be selected. Each project shows its own content without leftover cards from the previous selection.
+- [ ] The stack fits on mobile and desktop without horizontal scrolling. Keyboard users can open, read, and close the case study. Reduced motion shows the same states immediately.
+
+---
+
 # Sprint — Pan to Bench & Bolt
 
 - **Status** Planned

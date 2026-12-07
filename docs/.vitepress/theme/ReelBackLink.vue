@@ -1,9 +1,5 @@
-<script setup lang="ts">
-defineProps<{ project: string }>()
-</script>
-
 <template>
-  <a :href="'../portfolio.html?reel=' + project" class="dm-return-to-reel" data-no-router>← Back to reel</a>
+  <a href="../portfolio.html" class="dm-return-to-reel" data-no-router>← Back to reel</a>
 </template>
 
 <style scoped>

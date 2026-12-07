@@ -5,8 +5,25 @@ description: Selected work in UX research, product design, and operations by Dhr
 ---
 
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import FilmReel from './.vitepress/theme/FilmReel.vue'
+import NeuroNet from './case-studies/neuronet.md'
+import BenchAndBolt from './case-studies/bench-and-bolt.md'
+import DopaMenu from './case-studies/dopamenu.md'
+
+const caseStudies = [NeuroNet, BenchAndBolt, DopaMenu]
+const selectedProject = ref(null)
+const backToReel = ref(null)
+
+function openProject(index) {
+  finishEntrance(false)
+  selectedProject.value = index
+  nextTick(() => backToReel.value?.focus({ preventScroll: true }))
+}
+
+function closeProject() {
+  selectedProject.value = null
+}
 const entrance = ref('opening')
 const activeSection = ref('selected-work')
 const nav = ref(null)
@@ -66,7 +83,7 @@ function revealOnKeyboardFocus(event) {
       <a href="#contact" :aria-current="activeSection === 'contact' ? 'location' : undefined">Contact</a>
     </nav>
   </header>
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" tabindex="-1" :class="{ 'dm-project-open': selectedProject !== null }" @keydown.esc="closeProject">
     <section ref="hero" class="dm-hero dm-hero-film" aria-labelledby="dm-name">
       <div class="dm-intro">
         <div class="dm-intro-copy">
@@ -74,7 +91,11 @@ function revealOnKeyboardFocus(event) {
           <p>UX researcher and product designer.</p>
         </div>
       </div>
-      <FilmReel :skip-entrance="entrance !== 'opening'" @entrance-finished="finishEntrance" />
+      <FilmReel :skip-entrance="entrance !== 'opening'" :selected="selectedProject" @entrance-finished="finishEntrance" @project-selected="openProject" />
+    </section>
+    <section v-if="selectedProject !== null" class="dm-project-card" aria-label="Selected case study">
+      <button ref="backToReel" type="button" class="dm-reel-back" @click="closeProject">← Back to reel</button>
+      <component :is="caseStudies[selectedProject]" :key="selectedProject" embedded />
     </section>
     <section class="dm-section" id="about-me" aria-labelledby="dm-about">
       <h2 id="dm-about">About Me</h2>

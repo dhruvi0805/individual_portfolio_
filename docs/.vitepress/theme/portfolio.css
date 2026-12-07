@@ -235,7 +235,7 @@
   .dm-hero-opening .dm-intro-copy { transform: translateY(calc(100% + 18px)); }
   .dm-hero-opening :is(.project-film-fallback, .project-film-details),
   .dm-hero-opening > .dm-header { opacity: 0; }
-  .dm-hero-opening :is(.project-film-fallback, .project-film-details, .dm-header) a {
+  .dm-hero-opening :is(.project-film-fallback, .project-film-details, .dm-header) :is(a, button) {
     pointer-events: none;
   }
 
@@ -270,10 +270,31 @@
   .dm-film-portfolio > .dm-header { top: 16px; gap: 10px; margin-inline: 16px; }
 }
 
+.dm-hero-film { transition: min-height 560ms cubic-bezier(.2, .75, .25, 1); }
+.dm-project-open .dm-hero-film { min-height: calc(var(--dm-strip-opening) + 185px); }
+.dm-project-open .dm-intro { visibility: hidden; }
+.dm-project-card {
+  position: relative;
+  z-index: 4;
+  overflow: hidden;
+  width: min(calc(100% - 32px), 1120px);
+  margin: -98px auto 52px;
+  border: 1px solid #a8bd78;
+  border-radius: 18px;
+  background: var(--dm-hero-background);
+  box-shadow: 0 10px 0 -4px #a8bd78, 0 20px 0 -9px var(--dm-hero-background);
+  animation: dm-project-card-in 560ms cubic-bezier(.2, .75, .25, 1) both;
+}
+.dm-project-card .dm-case-study .dm-hero h2 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 850;
+  line-height: .94;
+  letter-spacing: -.07em;
+}
 .dm-reel-back {
-  position: absolute;
-  top: 82px;
-  left: clamp(16px, 4vw, 48px);
+  position: relative;
+  display: block;
+  margin: 16px 16px 12px auto;
   border: 1px solid #d7da80;
   border-radius: 100px;
   padding: 5px 12px;
@@ -283,3 +304,12 @@
   font-size: .84rem;
 }
 .dm-reel-back:focus-visible { outline: 2px solid #d7da80; outline-offset: 3px; }
+
+@keyframes dm-project-card-in {
+  from { opacity: 0; transform: translateY(45px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-hero-film { transition: none; }
+  .dm-project-card { animation: none; }
+}
