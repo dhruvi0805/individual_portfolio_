@@ -104,7 +104,7 @@ function revealOnKeyboardFocus(event) {
 <div class="dm-portfolio dm-film-portfolio" :class="`dm-hero-${entrance}`" id="top" @focusin="revealOnKeyboardFocus">
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
-    <a class="dm-logo" href="#top" @click="returnHome" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
+    <a class="dm-logo" href="#top" @click="returnHome" aria-label="d. — Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
     <nav ref="nav" class="dm-nav" :class="{ 'dm-nav-over-hero': navOverHero }" aria-label="Portfolio navigation">
       <a href="#selected-work" :aria-current="activeSection === 'selected-work' ? 'location' : undefined">Projects</a>
       <a href="#resume-draft" :aria-current="activeSection === 'resume-draft' ? 'location' : undefined">Résumé</a>

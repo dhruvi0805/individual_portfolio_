@@ -22,7 +22,7 @@ defineProps<{ study: Study; embedded?: boolean }>()
   <div class="dm-portfolio bench-study">
     <a v-if="!embedded" class="dm-skip" href="#main-content">Skip to content</a>
     <header v-if="!embedded" class="bench-header">
-      <a class="bench-monogram" href="../portfolio.html#top" aria-label="Dhruvi Malusare, portfolio home">d.</a>
+      <a class="bench-monogram" href="../portfolio.html#top" aria-label="d. — Dhruvi Malusare, portfolio home">d.</a>
       <nav class="bench-nav" aria-label="Portfolio navigation">
         <a class="bench-projects" href="../portfolio.html#selected-work">Projects</a>
         <a href="../portfolio.html#resume-draft">Résumé</a>

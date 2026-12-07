@@ -4,9 +4,28 @@
   "scripts": {
     "dev": "vitepress dev docs",
     "build": "vitepress build docs",
-    "preview": "vitepress preview docs"
+    "preview": "vitepress preview docs",
+    "lint": "eslint docs/.vitepress/config.mts docs/.vitepress/theme tests eslint.config.mjs playwright.config.ts vitest.config.ts",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test accessibility.spec.ts"
   },
   "devDependencies": {
-    "vitepress": "1.6.4"
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vitepress": "1.6.4",
+    "vitest": "^3.2.7",
+    "vue": "^3.5.47",
+    "vue-eslint-parser": "^10.5.1",
+    "vue-tsc": "^3.4.1"
   }
 }

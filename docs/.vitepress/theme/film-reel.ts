@@ -1,3 +1,5 @@
+import { centeredOffset } from './reel-position';
+
 /** Frame proportions, as shares of the strip's height. Each cell is a whole number of sprocket holes. */
 const CELL = 0.98;
 const FRAME_H = 0.6;
@@ -78,8 +80,6 @@ void main() {
   if (c.a < 0.5) discard;
   outColor = vec4(c.rgb * vShade, 1.0);
 }`;
-
-const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 type ReelItem = { title: string; href: string; src?: string; color: string }
 
@@ -203,7 +203,7 @@ export function mountFilmReel(
 
   const centre = (k: number, pull: number) => {
     const loop = unit * slots;
-    return mod(k * unit + x + pull + loop / 2, loop) - loop / 2;
+    return centeredOffset(k * unit + x + pull, loop);
   };
 
   // The bent position of a point on the film, projected to px from the canvas's top left (the shader's curve).
@@ -323,7 +323,7 @@ export function mountFilmReel(
       if (!selection.opened) {
         const progress = Math.min(1, selection.elapsed / centerDuration);
         const ease = progress * progress * (3 - 2 * progress);
-        const offset = mod(selection.slot + selection.origin + slots / 2, slots) - slots / 2;
+        const offset = centeredOffset(selection.slot + selection.origin, slots);
         x = (selection.origin - offset * ease) * unit;
         if (progress === 1) {
           selection.opened = true;
@@ -482,7 +482,9 @@ export function mountFilmReel(
       // Keeps the drag when the pointer leaves the reel; a pointer that's already gone drags without it.
       try {
         host.setPointerCapture(e.pointerId);
-      } catch {}
+      } catch {
+        // The browser may end the pointer before capture can start.
+      }
       host.dataset.dragging = "";
     }
     if (!moved) return;

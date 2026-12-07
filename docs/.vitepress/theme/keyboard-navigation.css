@@ -33,3 +33,8 @@
     outline-color: Highlight;
   }
 }
+
+/* Render the decorative K keycap the same way VitePress renders the modifier. */
+.DocSearch-Button-Keys[aria-hidden='true'] kbd:last-child::after {
+  content: 'K';
+}
