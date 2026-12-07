@@ -269,3 +269,17 @@
   }
   .dm-film-portfolio > .dm-header { top: 16px; gap: 10px; margin-inline: 16px; }
 }
+
+.dm-reel-back {
+  position: absolute;
+  top: 82px;
+  left: clamp(16px, 4vw, 48px);
+  border: 1px solid #d7da80;
+  border-radius: 100px;
+  padding: 5px 12px;
+  background: #10160b;
+  color: #d7da80;
+  cursor: pointer;
+  font-size: .84rem;
+}
+.dm-reel-back:focus-visible { outline: 2px solid #d7da80; outline-offset: 3px; }

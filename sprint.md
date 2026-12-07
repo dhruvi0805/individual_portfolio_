@@ -1,3 +1,81 @@
+# Sprint — Pan to Bench & Bolt
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+
+When someone clicks Bench & Bolt in the moving hero reel, pan the view toward the selected frame. Keep the project image at its current size and attached to the reel throughout the pan.
+
+As the pan finishes, blur the view and fade to black, then open the existing Bench & Bolt case study. Remove the camera flash. Keep the existing reel behavior, other project links, case study styling, and direct navigation for reduced motion and the static fallback.
+
+**Done when** Clicking the frame produces a pan, a blur to black, and navigation in that order, with no frame enlargement or flash.
+
+---
+
+# Sprint — Reel camera transition and Bench & Bolt section palettes
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+- **Delivery** Local implementation and preview.
+
+## Hero reel to Bench & Bolt
+
+1. On activation/clicking of the Bench & Bolt frame in the moving hero reel, freeze the reel at that instant so the selected frame stays under the pointer. Use the renderer’s projected frame bounds to anchor the zoom to the clicked frame, including when the frame is off center.
+2. Push into the selected project image over about 350 ms. Let the frame expand toward the center of the viewport and keep the surrounding film out of the way.
+3. Follow the zoom with one brief camera blink. Start with a soft, pale flash over roughly 100 ms, then close to dark green before opening the existing Bench & Bolt page. Use a single low-intensity exposure and avoid repeated flashing.
+4. Preserve direct navigation for reduced motion, WebGL fallback, and native link actions such as opening a new tab. Keep the other projects’ links working. Make sure a drag does not start the transition and repeated clicks cannot queue multiple navigations.
+
+## Bench & Bolt section palettes
+
+- Keep the case study hero and filmstrip dark green. Use light green for headings and labels on dark sections, with body text selected for comfortable contrast.
+- Alternate full-width section backgrounds below the filmstrip. Start with cream for **The problem**, dark green for **Design decision**, then cream for **Contribution and verification**. Use dark green headings and body text on cream, with light green accents on rules, image framing, or other small details.
+- Reuse portfolio dark green `#10160B`. Use `#F7F5F0` as the cream starting point and `#A8BD78` as the light-green starting point. Keep light green as an accent on cream where it cannot carry readable text. Preserve the existing Bauhaus typography, evidence images, and retro reel detail.
+
+## Acceptance checks
+
+- [ ] Clicking Bench & Bolt in the moving reel produces one continuous sequence of frame-centered zoom, single blink, and navigation to the correct case study.
+- [ ] The zoom works from visible left, center, and right positions at desktop and mobile widths. Drag and alternate project links still work.
+- [ ] With reduced motion or the static fallback, Bench & Bolt opens directly. Returning to the portfolio leaves the reel usable.
+- [ ] Dark green and cream alternate clearly at section boundaries. Headlines, body text, links, and focus indicators remain legible across both palettes.
+- [ ] Verify the flow and case study at 390 × 844 and 1440 × 900 in local preview. Run `npm run build` and `git diff --check`.
+
+---
+
+# Bench & Bolt sprint — First case study in the new portfolio style
+
+- **Status** Planned
+- **Branch** `codex/element-variations`
+- **Deliverable** Redesign the existing `docs/case-studies/bench-and-bolt.md` page and verify it in the local preview.
+
+## Scope and sources
+
+- Build Bench & Bolt first, at its existing route. Use the attached NeuroNet image as a visual reference for scale, film framing, and editorial pacing. Keep the story and visuals specific to bike repair.
+- Use the supplied `index.html` as the source for the narrative, contribution, dates, and links. Use the supplied Bench & Bolts screenshots as product evidence. Preserve the portfolio’s existing route and title convention, and retain the app wordmark as shown in the screenshots.
+- Use white `#FFFFFF`, black `#000000`, portfolio dark green `#10160B`, and portfolio light yellow `#D7DA80`. Adapt screenshots to this same palette with legible tonal treatments and selective recoloring. Inspect status chips, the orange app branding, and earnings charts for off-palette colors. Keep status readable by its label.
+
+## Page structure
+
+1. **Hero.** Use an oversized Bench & Bolt title and a short line about tracking bike repairs from rider intake through the shop queue and completed-job earnings. Follow with compact metadata for Dhruvi Malusare, the Nov–Dec 2026 course project, and the two-role prototype. Provide the project demo link from the HTML.
+2. **Filmstrip.** Use a single band with three frames, drawn from `customer-intake.png`, `employee-dashboard-preview.png`, and `customer-complete.png`. The sequence should tell the story at a glance without autoplay. Provide readable captions and full-size access to the palette-adapted images.
+3. **Problem and workflow.** Explain the simulated shop coordinator’s need for one repair queue and clear rider status. Show **Requested → In Progress → Complete** once. The rider can edit while Requested, staff start work and lock edits, and completed jobs feed earnings. Mention the running price total and six-digit tracking number where they matter.
+4. **Design decisions.** Lead with the grouped employee detail as the main evidence image. Explain why repair information, photos, payment and status history were grouped for scanning. Use the earlier detail view and the grouped desktop/mobile captures for an optional comparison. Cover completion confirmation and the removal of the empty action area on completed jobs in a brief caption or note.
+5. **Contribution and evidence.** Attribute inquiry rules, the employee dashboard and workflow, earnings, detail refinements, and verification to Dhruvi. Credit Anya and Shree for the team project. Keep implementation evidence and the source repository in a small closing set of links. Use the earnings capture if it helps explain the workflow. Label its figures as demo data and keep the prototype’s browser-local storage and simulated notifications clear.
+
+## Visual direction
+
+- Use bold Bauhaus typography, geometric alignment, open space, and restrained yellow accents. Build the page around the hero and one strong image per section. Put the remaining supporting captures behind clearly labeled links or an expandable gallery.
+- Try one optional retro 3D detail, such as a shallow film reel or machined bike bolt in black and green with yellow highlights. Keep it static, small, and away from body copy and product screens.
+- Stack the editorial layout on mobile. Make the film frames and image links usable with a keyboard, and give screenshots descriptive alt text.
+
+## Acceptance criteria
+
+- [ ] The existing Bench & Bolt link opens the redesigned case study. NeuroNet, DopaMenu, and the homepage remain unchanged.
+- [ ] The page introduces the project quickly and tells the repair workflow in the correct order. Dates, roles, links, and prototype claims match the source HTML.
+- [ ] All page visuals stay within black, white, green, and yellow. Screenshot labels and chart distinctions remain readable, and demo passwords and unnecessary contact details are cropped or masked.
+- [ ] At 390 × 844 and 1440 × 900, the layout reads comfortably, exhibits no horizontal page overflow, and all image and project links work.
+- [ ] Run `npm run build` and `git diff --check`. Verify the case study in the local preview.
+
+---
+
 # Hero sprint — Cut-head film entrance and name reveal
 
 - **Status** Planned

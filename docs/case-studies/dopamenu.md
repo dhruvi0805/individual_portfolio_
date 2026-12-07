@@ -4,6 +4,10 @@ layout: false
 description: A vending machine interface for discovering activities.
 ---
 
+<script setup>
+import ReelBackLink from '../.vitepress/theme/ReelBackLink.vue'
+</script>
+
 <div class="dm-portfolio dm-case-study">
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
@@ -30,4 +34,5 @@ description: A vending machine interface for discovering activities.
       </figure>
     </section>
   </main>
+  <footer class="dm-section"><ReelBackLink project="dopamenu" /></footer>
 </div>

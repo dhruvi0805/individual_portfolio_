@@ -4,6 +4,10 @@ layout: false
 description: How Dhruvi Malusare built the playable pattern-recognition prototype for NeuroNet.
 ---
 
+<script setup>
+import ReelBackLink from '../.vitepress/theme/ReelBackLink.vue'
+</script>
+
 <div class="dm-portfolio dm-case-study">
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
@@ -38,4 +42,5 @@ description: How Dhruvi Malusare built the playable pattern-recognition prototyp
       <p><a class="dm-artifact-link" href="https://dhruvi0805.github.io/IS218_Game/play/">Play NeuroNet</a></p>
     </section>
   </main>
+  <footer class="dm-section"><ReelBackLink project="neuronet" /></footer>
 </div>

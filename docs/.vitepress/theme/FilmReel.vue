@@ -27,6 +27,13 @@ const active = computed(() => projects[current.value])
 let cleanup: (() => void) | undefined
 let motion: MediaQueryList | undefined
 
+function selectProject(event: MouseEvent, index: number) {
+  if (!ready.value || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  if (!band.value?.dispatchEvent(new CustomEvent('filmselect', { detail: index, cancelable: true }))) {
+    event.preventDefault()
+  }
+}
+
 function updateStaticCaption() {
   const track = fallback.value
   if (!track) return
@@ -51,7 +58,7 @@ watch(fallback, (track) => {
   updateStaticCaption()
 }, { flush: 'post' })
 
-function start() {
+function start(returnIndex = -1) {
   cleanup?.()
   cleanup = undefined
   ready.value = false
@@ -70,25 +77,35 @@ function start() {
     },
     () => props.skipEntrance,
     () => emit('entranceFinished', true),
+    returnIndex,
   )
   if (!cleanup) emit('entranceFinished', false)
 }
 
+const restart = () => start()
+
 onMounted(() => {
   motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  motion.addEventListener('change', start)
-  start()
+  motion.addEventListener('change', restart)
+  const url = new URL(window.location.href)
+  const returnIndex = projects.findIndex(project => project.slug === url.searchParams.get('reel'))
+  if (returnIndex >= 0) {
+    url.searchParams.delete('reel')
+    window.history.replaceState(window.history.state, '', url)
+    emit('entranceFinished', false)
+  }
+  start(returnIndex)
 })
 onUnmounted(() => {
   staticResize?.disconnect()
-  motion?.removeEventListener('change', start)
+  motion?.removeEventListener('change', restart)
   cleanup?.()
 })
 </script>
 
 <template>
   <section class="project-film" aria-label="Featured projects">
-    <div ref="band" class="project-film-band" :class="{ 'is-ready': ready }" @filmrestore="start">
+    <div ref="band" class="project-film-band" :class="{ 'is-ready': ready }" @filmrestore="restart">
       <canvas ref="canvas" aria-hidden="true"></canvas>
       <div v-if="!ready" ref="fallback" class="project-film-fallback" :style="{ border: fallbackBorder, '--dm-film-border-color': FILM_BORDER_COLOR }" @scroll.passive="updateStaticCaption">
         <a v-for="project in projects" :key="project.slug" :href="project.href" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame">
@@ -103,7 +120,7 @@ onUnmounted(() => {
         <span>{{ active.caption }}</span>
       </div>
       <div class="project-film-controls">
-        <a v-for="project in projects" :key="project.slug" :href="project.href">{{ project.title }} <span aria-hidden="true">↗</span></a>
+        <a v-for="(project, index) in projects" :key="project.slug" :href="project.href" @click="selectProject($event, index)">{{ project.title }} <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
@@ -112,6 +129,7 @@ onUnmounted(() => {
 <style scoped>
 .project-film { position: absolute; inset: 0; min-width: 0; text-align: center; pointer-events: none; }
 .project-film-band { position: absolute; inset: calc(var(--dm-strip-center) - var(--dm-half-strip)) 0 auto; isolation: isolate; height: var(--dm-strip-height); pointer-events: auto; }
+.project-film-band[data-viewport-transition] { z-index: 3; }
 .project-film-band.is-ready { cursor: grab; touch-action: pan-y; user-select: none; }
 .project-film-band[data-dragging].is-ready { cursor: grabbing; }
 .project-film-band[data-over].is-ready:not([data-dragging]) { cursor: pointer; }

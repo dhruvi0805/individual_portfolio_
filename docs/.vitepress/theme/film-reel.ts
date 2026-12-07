@@ -19,6 +19,8 @@ const vertex = `#version 300 es
 in vec2 aPos;
 uniform float uS;
 uniform float uW;
+uniform vec2 uPan;
+uniform float uZoom;
 uniform float uCanvasH;
 uniform float uH;
 uniform float uU;
@@ -44,7 +46,9 @@ void main() {
   vec3 p = vec3(S, ly * cos(a) + wave + uHover * 0.05 * uH * g, ly * sin(a) - uBend * 0.035 * n * n * uW + uHover * 46.0 * g);
   vShade = (0.8 + 0.2 * cos(a)) * clamp(1.0 + p.z / (uW * 0.75), 0.55, 1.0) * (1.0 + uHover * (0.05 * g - 0.16 * (1.0 - g)));
   float f = ${FOCAL.toFixed(6)};
-  gl_Position = vec4(f * p.x * uCanvasH / uW, f * p.y, 0.0, uCanvasH * 0.5 * f - p.z);
+  float depth = uCanvasH * 0.5 * f - p.z;
+  vec2 position = vec2(f * p.x * uCanvasH / uW, f * p.y);
+  gl_Position = vec4(position * uZoom + uPan * depth, 0.0, depth);
 }`;
 
 /* The film (base, holes, edge printing and photo, drawn into one texture per item), shaded by how far
@@ -85,6 +89,7 @@ export function mountFilmReel(
   setReady: (ready: boolean) => void,
   skipEntrance: () => boolean,
   finishEntrance: () => void,
+  returnIndex = -1,
 ) {
   const gl = el.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -240,13 +245,15 @@ export function mountFilmReel(
     return best;
   };
 
-  const draw = (head: number) => {
+  const draw = (head: number, panX = 0, panY = 0, zoom = 1) => {
     gl.viewport(0, 0, el.width, el.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
     gl.bindVertexArray(vao);
     gl.uniform1f(u("uW"), width);
+    gl.uniform2f(u("uPan"), 2 * panX / width, -2 * panY / height);
+    gl.uniform1f(u("uZoom"), zoom);
     gl.uniform1f(u("uCanvasH"), height);
     gl.uniform1f(u("uH"), stripH);
     gl.uniform1f(u("uU"), unit);
@@ -272,6 +279,15 @@ export function mountFilmReel(
     gl.bindVertexArray(null);
   };
 
+  const zoomDuration = 920;
+  let camera: {
+    overlay: HTMLDivElement;
+    slot: number;
+    href: string;
+    started: number;
+    returningFrom: number | null;
+    fading: boolean;
+  } | undefined;
   let raf = 0;
   let last = 0;
   let onScreen = true;
@@ -320,7 +336,31 @@ export function mountFilmReel(
       bumpS = bump < 0.02 ? along[target] : bumpS + (along[target] - bumpS) * (1 - 0.8 ** k);
       bump += (1 - bump) * (1 - 0.9 ** k);
     } else bump += (0 - bump) * (1 - 0.88 ** k);
-    draw(intro === null ? -1e9 : pull - width * 1.2);
+    let panX = 0;
+    let panY = 0;
+    let zoom = 1;
+    if (camera) {
+      const elapsed = Math.max(0, now - camera.started) / zoomDuration;
+      const progress = camera.returningFrom === null
+        ? Math.min(1, elapsed)
+        : Math.max(0, camera.returningFrom - elapsed);
+      const centreProgress = smoothstep(Math.min(1, progress / 0.52));
+      const zoomProgress = smoothstep(Math.max(0, (progress - 0.18) / 0.82));
+      const selected = along[camera.slot];
+      const center = project(selected, 0);
+      const halfWidth = stripH * FRAME_W / 2;
+      const halfHeight = (stripH - 2 * FILM_BORDER_WIDTH) * FRAME_H / 2;
+      const frameWidth = project(selected + halfWidth, 0).x - project(selected - halfWidth, 0).x;
+      const frameHeight = project(selected, -halfHeight).y - project(selected, halfHeight).y;
+      const viewportHeight = Math.min(height, document.documentElement.clientHeight);
+      const targetZoom = Math.max(1, Math.min(width * 0.88 / frameWidth, viewportHeight * 0.82 / frameHeight));
+      zoom += (targetZoom - 1) * zoomProgress;
+      panX = (width / 2 - center.x) * (zoom - 1 + centreProgress);
+      panY = (height / 2 - center.y) * (zoom - 1 + centreProgress);
+      if (camera.returningFrom !== null && progress === 0) clearCamera();
+      else if (camera.returningFrom === null && progress >= 0.15 && !camera.fading) fadeCamera(camera);
+    }
+    draw(intro === null ? -1e9 : pull - width * 1.2, panX, panY, zoom);
     if (entranceFinished) finishEntrance();
     // The caption always follows the centered frame.
     let middle = 0;
@@ -428,7 +468,11 @@ export function mountFilmReel(
       }),
     );
     if (!stopped && !gl.isContextLost()) {
-      intro = skipEntrance() ? null : 0;
+      intro = returnIndex >= 0 || skipEntrance() ? null : 0;
+      if (returnIndex >= 0) {
+        x = -returnIndex * unit;
+        openThroughCamera(returnIndex, items[returnIndex].href, 1);
+      }
       loaded = true;
       setReady(true);
     }
@@ -440,7 +484,7 @@ export function mountFilmReel(
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const down = (e: PointerEvent) => {
-    if (!loaded || intro !== null || gl.isContextLost() || e.button !== 0 || !e.isPrimary) return;
+    if (!loaded || camera || intro !== null || gl.isContextLost() || e.button !== 0 || !e.isPrimary) return;
     drag = { start: e.clientX, x, last: e.clientX, t: performance.now() };
     moved = false;
     v = 0;
@@ -472,15 +516,91 @@ export function mountFilmReel(
     drag = null;
     delete host.dataset.dragging;
   };
+  const smoothstep = (value: number) => value * value * (3 - 2 * value);
+
+  const fadeCamera = (transition: NonNullable<typeof camera>) => {
+    transition.fading = true;
+    const navigate = () => {
+      if (camera === transition && transition.returningFrom === null) window.location.assign(transition.href);
+    };
+    transition.overlay.animate([
+      { backdropFilter: "blur(0px)", backgroundColor: "transparent" },
+      { backdropFilter: "blur(4px)", backgroundColor: "rgb(0 0 0 / 18%)", offset: 0.5 },
+      { backdropFilter: "blur(12px)", backgroundColor: "rgb(0 0 0 / 68%)", offset: 0.85 },
+      { backdropFilter: "blur(18px)", backgroundColor: "#000" },
+    ], { duration: zoomDuration * 0.85, easing: "ease-in", fill: "forwards" }).finished.then(navigate, navigate);
+  };
+
+  const openThroughCamera = (slot: number, href: string, returningFrom: number | null = null) => {
+    const overlay = document.createElement("div");
+    Object.assign(overlay.style, { position: "fixed", inset: "0", zIndex: "100" });
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "dm-reel-back";
+    back.textContent = "← Back to reel";
+    back.addEventListener("click", reverseCamera);
+    if (returningFrom === null) overlay.append(back);
+    camera = { overlay, slot, started: performance.now(), href, returningFrom, fading: false };
+    host.dataset.viewportTransition = "";
+    document.body.append(overlay);
+    run();
+  };
+
+  const clearCamera = () => {
+    delete host.dataset.viewportTransition;
+    camera?.overlay.remove();
+    camera = undefined;
+  };
+
+  const reverseCamera = () => {
+    if (!camera || camera.returningFrom !== null) return;
+    const now = performance.now();
+    camera.returningFrom = Math.min(1, (now - camera.started) / zoomDuration);
+    camera.started = now;
+    for (const animation of camera.overlay.getAnimations()) animation.cancel();
+    run();
+  };
+
+  const restoreCamera = (event: PageTransitionEvent) => {
+    if (event.persisted) reverseCamera();
+  };
+
+  const escapeCamera = (event: KeyboardEvent) => {
+    if (event.key === "Escape") reverseCamera();
+  };
+
+  const selectProject = (event: Event) => {
+    if (!loaded || intro !== null || gl.isContextLost()) return;
+    if (camera) {
+      event.preventDefault();
+      return;
+    }
+    const index = (event as CustomEvent<number>).detail;
+    let closest = index;
+    for (let slot = index + n; slot < slots; slot += n) {
+      if (Math.abs(along[slot]) < Math.abs(along[closest])) closest = slot;
+    }
+    event.preventDefault();
+    openThroughCamera(closest, items[index].href);
+  };
+
   const click = (e: MouseEvent) => {
-    if (!loaded || intro !== null || gl.isContextLost() || moved) return;
+    if (!loaded || camera || intro !== null || gl.isContextLost() || moved) return;
     const p = local(e);
     const k = pick(p.x, p.y);
-    if (k >= 0) window.location.assign(items[k % n].href);
+    if (k < 0) return;
+    const item = items[k % n];
+    if (e.ctrlKey || e.metaKey || e.shiftKey) {
+      window.open(item.href, "_blank", "noopener");
+    } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      openThroughCamera(k, item.href);
+    } else {
+      window.location.assign(item.href);
+    }
   };
   // Sideways swipes only; the page keeps its vertical scroll.
   const wheel = (e: WheelEvent) => {
-    if (!loaded || intro !== null || gl.isContextLost() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (!loaded || camera || intro !== null || gl.isContextLost() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
     v = Math.max(-40, Math.min(40, v - e.deltaX * 0.08));
   };
@@ -495,6 +615,9 @@ export function mountFilmReel(
   el.addEventListener("webglcontextlost", onLost);
   el.addEventListener("webglcontextrestored", onRestored);
   host.addEventListener("pointerdown", down);
+  window.addEventListener("pageshow", restoreCamera);
+  window.addEventListener("keydown", escapeCamera);
+  host.addEventListener("filmselect", selectProject);
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", up);
@@ -507,6 +630,10 @@ export function mountFilmReel(
 
   return () => {
     stopped = true;
+    clearCamera();
+    window.removeEventListener("pageshow", restoreCamera);
+    window.removeEventListener("keydown", escapeCamera);
+    host.removeEventListener("filmselect", selectProject);
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();
