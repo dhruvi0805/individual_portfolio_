@@ -223,18 +223,31 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
 }
 .dm-hero-film .dm-intro {
   position: absolute;
+  z-index: 1;
   inset: auto 0 calc(100% - var(--dm-strip-center) + var(--dm-half-strip));
   padding: 4px 16px 18px;
   overflow: hidden;
   pointer-events: none;
 }
+.dm-hero-film h1 { width: fit-content; margin-inline: auto; }
 .dm-hero-film p { margin-top: 4px; font-size: clamp(20px, 2.6vw, 24px); line-height: 1.2; letter-spacing: -.025em; }
 .dm-film-portfolio .dm-logo {
+  position: relative;
   color: var(--dm-hero-text);
-  background: var(--dm-hero-background);
+  font-size: clamp(16px, 2vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -.055em;
+  padding-block: 4px;
 }
-.dm-film-portfolio .dm-logo span { color: inherit; }
+.dm-film-portfolio .dm-logo .dm-brand { display: block; color: var(--dm-hero-text); }
+.dm-logo:has(+ .dm-nav:not(.dm-nav-over-hero)) .dm-brand {
+  -webkit-text-stroke: 1px var(--dm-forest);
+  paint-order: stroke fill;
+}
+.dm-brand-initial { display: none; }
 .dm-hero-film a:focus-visible { outline-color: var(--dm-hero-text); }
+
+.dm-hero-revealed .dm-intro { opacity: 0; }
 
 @property --dm-reel-settle {
   syntax: "<number>";
@@ -259,6 +272,30 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   }
   .dm-hero-settling .project-film-details,
   .dm-hero-settling > .dm-header { animation: dm-hero-details 250ms 400ms ease-out both; }
+
+  :is(.dm-hero-opening, .dm-hero-settling) .dm-brand { opacity: 0; }
+  :is(.dm-hero-opening, .dm-hero-settling) .dm-brand-initial {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 2px;
+    font-size: 39px;
+    line-height: 1;
+    letter-spacing: -.13em;
+    background: var(--dm-hero-background);
+  }
+  .dm-hero-revealing .dm-intro { overflow: visible; }
+  .dm-hero-revealing .dm-intro h1 {
+    transform-origin: top left;
+    animation: dm-name-to-nav 1050ms cubic-bezier(.6, .04, .25, 1) both;
+  }
+  .dm-hero-revealing .dm-intro p { animation: dm-hero-details 260ms ease reverse both; }
+  .dm-hero-revealing .dm-brand { animation: dm-hero-details 230ms 820ms ease both; }
+}
+
+@keyframes dm-name-to-nav {
+  0% { transform: none; opacity: 1; }
+  78% { opacity: 1; }
+  100% { transform: translate(var(--dm-name-x), var(--dm-name-y)) scale(var(--dm-name-scale)); opacity: 0; }
 }
 
 @keyframes dm-reel-lower {
@@ -280,6 +317,15 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
     --dm-strip-drop: clamp(12px, 4vw, 20px);
   }
   .dm-film-portfolio > .dm-header { top: 16px; gap: 10px; margin-inline: 16px; }
+}
+@media (max-width: 420px) {
+  .dm-film-portfolio > .dm-header { gap: 5px; margin-inline: 8px; }
+  .dm-film-portfolio .dm-logo { font-size: .875rem; }
+  .dm-film-portfolio .dm-nav { gap: 1px; }
+  .dm-film-portfolio .dm-nav a { font-size: .75rem; padding-inline: 4px; }
+  .dm-hero-revealed main:not(.dm-project-open) .dm-hero-film {
+    min-height: max(100svh, calc(var(--dm-strip-opening) + 350px));
+  }
 }
 
 .dm-hero-film { transition: min-height 560ms cubic-bezier(.2, .75, .25, 1); }

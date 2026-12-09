@@ -60,6 +60,7 @@ uniform float uH;
 uniform float uBorderWidth;
 uniform vec3 uBorderColor;
 uniform float uArtworkZoom;
+uniform float uActiveFrame;
 uniform sampler2D uTex;
 out vec4 outColor;
 void main() {
@@ -76,7 +77,7 @@ void main() {
   }
   vec4 c = texture(uTex, filmUv);
   if (c.a < 0.5) discard;
-  outColor = vec4(c.rgb * vShade, 1.0);
+  outColor = vec4(c.rgb * vShade * (1.0 + uActiveFrame * 0.17), 1.0);
 }`;
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -92,6 +93,7 @@ export function mountFilmReel(
   skipEntrance: () => boolean,
   finishEntrance: () => void,
   openProject: (index: number) => void,
+  highlightCenter: () => boolean,
 ) {
   const gl = el.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -246,7 +248,7 @@ export function mountFilmReel(
     return best;
   };
 
-  const draw = (head: number, selectedSlot?: number, artworkZoom = 1) => {
+  const draw = (head: number, selectedSlot?: number, artworkZoom = 1, activeSlot?: number) => {
     gl.viewport(0, 0, el.width, el.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -272,6 +274,7 @@ export function mountFilmReel(
       .sort((a, b) => Math.abs(along[b]) - Math.abs(along[a]));
     for (const k of order) {
       gl.uniform1f(u("uArtworkZoom"), k === selectedSlot ? artworkZoom : 1);
+      gl.uniform1f(u("uActiveFrame"), k === activeSlot ? 1 : 0);
       gl.uniform1f(u("uS"), along[k]);
       gl.bindTexture(gl.TEXTURE_2D, textures[k % n]);
       gl.drawArrays(gl.TRIANGLES, 0, verts.length / 2);
@@ -281,7 +284,7 @@ export function mountFilmReel(
 
   const centerDuration = 320;
   const liftDuration = 560;
-  let selection: { slot: number; origin: number; elapsed: number; opened: boolean } | undefined;
+  let selection: { slot: number; origin: number; elapsed: number; openCaseStudy: boolean; opened: boolean } | undefined;
   let raf = 0;
   let last = 0;
   let onScreen = true;
@@ -326,8 +329,10 @@ export function mountFilmReel(
         const offset = mod(selection.slot + selection.origin + slots / 2, slots) - slots / 2;
         x = (selection.origin - offset * ease) * unit;
         if (progress === 1) {
-          selection.opened = true;
-          openProject(selection.slot % n);
+          if (selection.openCaseStudy) {
+            selection.opened = true;
+            openProject(selection.slot % n);
+          } else selection = undefined;
         }
       }
     }
@@ -346,11 +351,12 @@ export function mountFilmReel(
     const artworkZoom = selection?.opened
       ? 1 + 0.18 * Math.min(1, (selection.elapsed - centerDuration) / liftDuration)
       : 1;
-    draw(intro === null ? -1e9 : pull - width * 1.2, selection?.opened ? selection.slot : undefined, artworkZoom);
-    if (entranceFinished) finishEntrance();
-    // The caption always follows the centered frame.
+    // The foreground highlight and project details share the same centered frame.
     let middle = 0;
     for (let s = 1; s < slots; s++) if (Math.abs(along[s]) < Math.abs(along[middle])) middle = s;
+    draw(intro === null ? -1e9 : pull - width * 1.2, selection?.opened ? selection.slot : undefined,
+      artworkZoom, highlightCenter() ? middle : undefined);
+    if (entranceFinished) finishEntrance();
     const next = middle % n;
     if (next !== shown) setCurrent((shown = next));
     raf = onScreen && !document.hidden ? requestAnimationFrame(tick) : 0;
@@ -500,10 +506,10 @@ export function mountFilmReel(
     drag = null;
     delete host.dataset.dragging;
   };
-  const centerProject = (slot: number) => {
+  const centerProject = (slot: number, openCaseStudy = true) => {
     drift = 0;
     v = 0;
-    selection = { slot, origin: x / unit, elapsed: 0, opened: false };
+    selection = { slot, origin: x / unit, elapsed: 0, openCaseStudy, opened: false };
     run();
   };
 
@@ -520,6 +526,14 @@ export function mountFilmReel(
     }
     event.preventDefault();
     centerProject(closest);
+  };
+
+  const stepProject = (event: Event) => {
+    if (!loaded || intro !== null || gl.isContextLost()) return;
+    const direction = (event as CustomEvent<number>).detail;
+    const slot = selection?.slot ?? Math.round(-x / unit);
+    event.preventDefault();
+    centerProject(mod(slot + direction, slots), false);
   };
 
   const click = (e: MouseEvent) => {
@@ -556,6 +570,7 @@ export function mountFilmReel(
   host.addEventListener("pointerdown", down);
   host.addEventListener("filmclose", closeProject);
   host.addEventListener("filmselect", selectProject);
+  host.addEventListener("filmstep", stepProject);
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", up);
@@ -570,6 +585,7 @@ export function mountFilmReel(
     stopped = true;
     host.removeEventListener("filmclose", closeProject);
     host.removeEventListener("filmselect", selectProject);
+    host.removeEventListener("filmstep", stepProject);
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();

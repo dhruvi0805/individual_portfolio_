@@ -53,6 +53,8 @@ const entrance = ref('opening')
 const activeSection = ref('selected-work')
 const nav = ref(null)
 const hero = ref(null)
+const name = ref(null)
+const brand = ref(null)
 const navOverHero = ref(true)
 let stopTracking
 
@@ -92,10 +94,21 @@ onMounted(() => {
 })
 onUnmounted(() => stopTracking?.())
 function finishEntrance(animate) {
-  if (entrance.value === 'opening') entrance.value = animate ? 'settling' : 'skipped'
+  if (!animate) entrance.value = 'revealed'
+  else if (entrance.value === 'opening') entrance.value = 'settling'
+}
+function revealBackdrop() {
+  if (entrance.value !== 'settling') return
+  const from = name.value.getBoundingClientRect()
+  const to = brand.value.getBoundingClientRect()
+  const style = name.value.style
+  style.setProperty('--dm-name-x', to.left - from.left + 'px')
+  style.setProperty('--dm-name-y', to.top - from.top + 'px')
+  style.setProperty('--dm-name-scale', to.width / from.width)
+  entrance.value = 'revealing'
 }
 function revealOnKeyboardFocus(event) {
-  if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+  if (entrance.value === 'opening' && event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
     finishEntrance(false)
   }
 }
@@ -103,8 +116,8 @@ function revealOnKeyboardFocus(event) {
 
 <div class="dm-portfolio dm-film-portfolio" :class="`dm-hero-${entrance}`" id="top" @focusin="revealOnKeyboardFocus">
   <a class="dm-skip" href="#main-content">Skip to content</a>
-  <header class="dm-header">
-    <a class="dm-logo" href="#top" @click="returnHome" aria-label="Dhruvi Malusare, back to top">d<span aria-hidden="true">.</span></a>
+  <header class="dm-header" @animationend.self="revealBackdrop">
+    <a class="dm-logo" href="#top" @click="returnHome" aria-label="Dhruvi Malusare, back to top"><span ref="brand" class="dm-brand">Dhruvi Malusare</span><span class="dm-brand-initial" aria-hidden="true">d.</span></a>
     <nav ref="nav" class="dm-nav" :class="{ 'dm-nav-over-hero': navOverHero }" aria-label="Portfolio navigation">
       <a href="#selected-work" :aria-current="activeSection === 'selected-work' ? 'location' : undefined">Projects</a>
       <a href="#resume-draft" :aria-current="activeSection === 'resume-draft' ? 'location' : undefined">Résumé</a>
@@ -115,11 +128,11 @@ function revealOnKeyboardFocus(event) {
     <section ref="hero" class="dm-hero dm-hero-film" aria-labelledby="dm-name">
       <div class="dm-intro">
         <div class="dm-intro-copy">
-          <h1 id="dm-name">Dhruvi Malusare</h1>
+          <h1 id="dm-name" ref="name" @animationend.self="entrance = 'revealed'">Dhruvi Malusare</h1>
           <p>AI Product Designer · UX</p>
         </div>
       </div>
-      <FilmReel :skip-entrance="entrance !== 'opening'" :selected="selectedProject" @entrance-finished="finishEntrance" @project-selected="openProject" />
+      <FilmReel :skip-entrance="entrance !== 'opening'" :cinematic="entrance === 'revealing' || entrance === 'revealed'" :selected="selectedProject" @entrance-finished="finishEntrance" @project-selected="openProject" />
     </section>
     <section v-if="selectedProject !== null" class="dm-project-card" aria-label="Selected case study">
       <button ref="backToReel" type="button" class="dm-reel-back" @click="closeProject">← Back to reel</button>
