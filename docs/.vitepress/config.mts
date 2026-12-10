@@ -11,7 +11,7 @@ const research = [
 export default defineConfig({
   title: 'IS 218 Plan Research',
   description: 'AI product design, UX, and creative programming research for IS 218.',
-  base: '/individual_portfolio_/',
+  base: process.env.PORTFOLIO_BASE_PATH ?? '/individual_portfolio_/',
   appearance: false,
   head: [['style', { id: 'retro-bauhaus' }, `
 :root {

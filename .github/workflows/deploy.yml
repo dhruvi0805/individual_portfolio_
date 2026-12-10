@@ -1,0 +1,57 @@
+name: Deploy portfolio to DigitalOcean
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dhruvi-live-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          PORTFOLIO_BASE_PATH: /
+      - name: Package the static site
+        run: |
+          mv docs/.vitepress/dist site
+          printf '%s\n' "$GITHUB_SHA" > site/deployment-revision.txt
+          tar -czf "$RUNNER_TEMP/portfolio.tar.gz" site deploy/nginx.conf
+      - name: Deploy and verify production
+        env:
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_USER: ${{ secrets.DROPLET_USER }}
+          DROPLET_SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+          DROPLET_KNOWN_HOSTS: ${{ secrets.DROPLET_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]]; then
+            echo 'A newer commit is on main. Skipping this revision.'
+            exit 0
+          fi
+          : "${DROPLET_HOST:?}" "${DROPLET_USER:?}" "${DROPLET_SSH_KEY:?}" "${DROPLET_KNOWN_HOSTS:?}"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$DROPLET_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DROPLET_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          printf -v remote_command 'bash -c %q -- %q' "$(cat deploy/install.sh)" "$GITHUB_SHA"
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o ConnectTimeout=15 \
+            -i "$ssh_dir/key" "$DROPLET_USER@$DROPLET_HOST" "$remote_command" < "$RUNNER_TEMP/portfolio.tar.gz"

@@ -1,8 +1,8 @@
 # Individual portfolio
 
-**[Open the live VitePress documentation](https://dhruvi0805.github.io/individual_portfolio_/)**
+**[Open the live VitePress documentation](https://dhruvi.live/)**
 
-**[Live Portfolio](https://dhruvi0805.github.io/individual_portfolio_/portfolio.html)** · [Case studies](https://dhruvi0805.github.io/individual_portfolio_/portfolio.html#selected-work) · [Résumé draft](https://dhruvi0805.github.io/individual_portfolio_/portfolio.html#resume-draft)
+**[Live Portfolio](https://dhruvi.live/portfolio.html)** · [Case studies](https://dhruvi.live/portfolio.html#selected-work) · [Résumé draft](https://dhruvi.live/portfolio.html#resume-draft)
 
 ## Review 1 · Career research
 
@@ -55,7 +55,7 @@ npm run build
 npm run test:e2e
 ```
 
-On Linux hosts that need Chromium system dependencies, use `npx playwright install --with-deps chromium`. `npm run test` starts Vitest in watch mode. `npm run build` writes the GitHub Pages site to `docs/.vitepress/dist`. Playwright starts its own production preview and exercises both mobile and desktop. `npm run test:a11y` runs the Axe subset against an existing production build. Axe scans WCAG 2.2 AA and earlier applicable tags. Serious and critical violations fail the suite. Playwright stores its report in `playwright-report/`.
+On Linux hosts that need Chromium system dependencies, use `npx playwright install --with-deps chromium`. `npm run test` starts Vitest in watch mode. `npm run build` writes the static site to `docs/.vitepress/dist`. Playwright starts its own production preview and exercises both mobile and desktop. `npm run test:a11y` runs the Axe subset against an existing production build. Axe scans WCAG 2.2 AA and earlier applicable tags. Serious and critical violations fail the suite. Playwright stores its report in `playwright-report/`.
 
 The **Deploy VitePress to GitHub Pages** workflow runs the complete suite on pull requests into `main`, pushes to `main`, and manual runs. Set **Settings → Pages → Source** to **GitHub Actions**. Only successful runs on `main` publish the built artifact at `/individual_portfolio_/`. Pull requests and non-main manual runs execute checks without publishing.
 
