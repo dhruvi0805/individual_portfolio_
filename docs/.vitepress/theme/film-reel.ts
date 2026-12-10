@@ -81,7 +81,7 @@ void main() {
   outColor = vec4(c.rgb * vShade, 1.0);
 }`;
 
-type ReelItem = { title: string; href: string; src?: string; color: string }
+type ReelItem = { title: string; href: string; src?: string; color: string; contain?: boolean }
 
 export function mountFilmReel(
   host: HTMLDivElement,
@@ -421,7 +421,7 @@ export function mountFilmReel(
         const fx = (w - C * FRAME_W) / 2;
         ctx.fillText(`${i + 4}  ▸ ${i + 4}A`, fx + C * 0.02, C * 0.87);
         if (i % 3 === 0) ctx.fillText("SELECTED WORK", w * 0.45, C * 0.13);
-        // The photo, cover-fitted into a 3:2 frame with softly rounded corners.
+        // The photo, fitted into a 3:2 frame with softly rounded corners.
         const fw = C * FRAME_W;
         const fh = C * FRAME_H;
         const fy = (C - fh) / 2;
@@ -429,7 +429,14 @@ export function mountFilmReel(
         ctx.beginPath();
         ctx.roundRect(fx, fy, fw, fh, 4);
         ctx.clip();
-        if (img) {
+        if (img && item.contain) {
+          const scale = Math.min(fw / img.naturalWidth, fh / img.naturalHeight);
+          const width = img.naturalWidth * scale;
+          const height = img.naturalHeight * scale;
+          ctx.fillStyle = item.color;
+          ctx.fillRect(fx, fy, fw, fh);
+          ctx.drawImage(img, fx + (fw - width) / 2, fy + (fh - height) / 2, width, height);
+        } else if (img) {
           const scale = Math.max(fw / img.naturalWidth, fh / img.naturalHeight);
           const [sw, sh] = [fw / scale, fh / scale];
           ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, fx, (C - fh) / 2, fw, fh);

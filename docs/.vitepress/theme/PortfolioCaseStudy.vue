@@ -3,14 +3,16 @@ import { withBase } from 'vitepress'
 import ReelBackLink from './ReelBackLink.vue'
 
 type Figure = { src: string; alt: string; caption: string; width: number; height: number }
-type Link = { href: string; label: string }
+type Link = { href: string; label: string; newTab?: boolean }
 type Study = {
   id: string
   title: string
   category: string
   deck: string
   meta: { label: string; value: string }[]
-  demo: Link
+  demo?: Link
+  caseStudy?: Link
+  heroImage?: Figure
   film: Figure[]
   problem: { heading: string; text: string; steps: { title: string; text: string }[] }
   design: { heading: string; text: string; evidence: Figure; supportingLabel: string; supportingFigures: Figure[] }
@@ -31,7 +33,7 @@ defineProps<{ study: Study; embedded?: boolean }>()
       </nav>
     </header>
     <component :is="embedded ? 'div' : 'main'" :id="embedded ? undefined : 'main-content'" :tabindex="embedded ? undefined : -1">
-      <section class="bench-hero bench-wrap" :class="{ 'bench-inline-hero': embedded }" :aria-labelledby="study.id + '-title'">
+      <section class="bench-hero bench-wrap" :class="{ 'bench-inline-hero': embedded, 'bench-inline-visual': embedded && study.heroImage }" :aria-labelledby="study.id + '-title'">
         <div class="bench-hero-copy">
           <p class="bench-label">Case study / {{ study.category }}</p>
           <component :is="embedded ? 'h2' : 'h1'" :id="study.id + '-title'">{{ study.title }}</component>
@@ -39,8 +41,12 @@ defineProps<{ study: Study; embedded?: boolean }>()
           <dl class="bench-meta">
             <div v-for="item in study.meta" :key="item.label"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
           </dl>
-          <a class="bench-cta" :href="study.demo.href" target="_self">{{ study.demo.label }} <span aria-hidden="true">↗</span></a>
+          <div v-if="study.demo || (embedded && study.caseStudy)" class="bench-actions">
+            <a v-if="study.demo" class="bench-cta" :href="study.demo.href" :target="study.demo.newTab ? '_blank' : '_self'" :rel="study.demo.newTab ? 'noopener noreferrer' : undefined">{{ study.demo.label }} <span aria-hidden="true">↗</span></a>
+            <a v-if="embedded && study.caseStudy" class="bench-case-link" :href="withBase(study.caseStudy.href)">{{ study.caseStudy.label }}</a>
+          </div>
         </div>
+        <img v-if="embedded && study.heroImage" class="bench-hero-image" :src="study.heroImage.src" :width="study.heroImage.width" :height="study.heroImage.height" :alt="study.heroImage.alt">
         <div v-if="!embedded" class="bench-reel" aria-hidden="true"><span></span></div>
       </section>
       <div class="bench-film" role="group" :aria-label="study.title + ' in three frames'">
@@ -83,7 +89,7 @@ defineProps<{ study: Study; embedded?: boolean }>()
         <p class="bench-label">Contribution and verification</p>
         <component :is="embedded ? 'h3' : 'h2'" :id="study.id + '-contribution'">{{ study.contribution.heading }}</component>
         <p v-for="paragraph in study.contribution.paragraphs" :key="paragraph">{{ paragraph }}</p>
-        <ul class="bench-links"><li v-for="link in study.contribution.links" :key="link.href"><a :href="link.href">{{ link.label }}</a></li></ul>
+        <ul v-if="study.contribution.links.length" class="bench-links"><li v-for="link in study.contribution.links" :key="link.href"><a :href="link.href">{{ link.label }}</a></li></ul>
       </section>
     </component>
     <footer v-if="!embedded" class="bench-footer bench-wrap"><ReelBackLink /></footer>
@@ -110,6 +116,10 @@ defineProps<{ study: Study; embedded?: boolean }>()
 .bench-cta:focus-visible { outline-color: var(--bench-cream); }
 .bench-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 27%); gap: 24px; align-items: center; padding-block: clamp(38px, 7vw, 94px) clamp(35px, 6vw, 78px); }
 .bench-inline-hero { grid-template-columns: 1fr; }
+.bench-inline-visual { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.bench-hero-image { display: block; width: 100%; height: auto; border-radius: 8px; }
+.bench-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.bench-case-link { text-decoration: underline; text-underline-offset: 4px; font-weight: 650; }
 .bench-label, .bench-meta dt, figcaption { color: var(--dm-accent); font: 600 .8rem/1.4 ui-monospace, monospace; }
 .bench-label, .bench-meta dt { letter-spacing: .075em; text-transform: uppercase; }
 .bench-hero :is(h1, h2) { margin-block: 8px 16px; font-size: clamp(3.2rem, 9vw, 8rem); font-weight: 900; line-height: .9; letter-spacing: -.07em; word-spacing: .07em; }

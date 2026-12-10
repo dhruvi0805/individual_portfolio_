@@ -11,7 +11,9 @@ import NeuroNet from './case-studies/neuronet.md'
 import BenchAndBolt from './case-studies/bench-and-bolt.md'
 import DopaMenu from './case-studies/dopamenu.md'
 
-const caseStudies = [NeuroNet, BenchAndBolt, DopaMenu]
+import CheatSheet from './case-studies/cheatsheet.md'
+
+const caseStudies = [NeuroNet, BenchAndBolt, DopaMenu, CheatSheet]
 const selectedProject = ref(null)
 const backToReel = ref(null)
 

@@ -163,7 +163,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
 .dm-film-portfolio {
   --ink: var(--dm-forest);
   --dm-strip-opening: clamp(340px, 40svh, 380px);
-  --dm-strip-drop: clamp(24px, 2.3vw, 32px);
+  --dm-strip-lift: clamp(24px, 2.3vw, 32px);
   --dm-hero-background: var(--dm-forest);
   --dm-hero-text: var(--dm-accent);
 }
@@ -211,7 +211,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   --dm-hero-settle-duration: 600ms;
   --dm-strip-height: calc(var(--dm-strip-opening) * (1 - .15 * var(--dm-reel-settle)));
   --dm-half-strip: calc(var(--dm-strip-height) / 2);
-  --dm-strip-center: calc(50% + var(--dm-strip-drop) * var(--dm-reel-settle));
+  --dm-strip-center: calc(50% - var(--dm-strip-lift) * var(--dm-reel-settle));
   display: block;
   width: 100%;
   min-height: max(100svh, calc(var(--dm-strip-opening) + 310px));
@@ -252,7 +252,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   }
 
   .dm-hero-settling .dm-hero-film {
-    animation: dm-reel-lower var(--dm-hero-settle-duration) ease-out both;
+    animation: dm-reel-rise var(--dm-hero-settle-duration) cubic-bezier(.22, 1, .36, 1) both;
   }
   .dm-hero-settling .dm-intro-copy {
     animation: dm-name-rise var(--dm-hero-settle-duration) cubic-bezier(.22, 1, .36, 1) both;
@@ -261,7 +261,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   .dm-hero-settling > .dm-header { animation: dm-hero-details 250ms 400ms ease-out both; }
 }
 
-@keyframes dm-reel-lower {
+@keyframes dm-reel-rise {
   from { --dm-reel-settle: 0; }
   to { --dm-reel-settle: 1; }
 }
@@ -277,7 +277,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
 @media (max-width: 700px) {
   .dm-film-portfolio {
     --dm-strip-opening: clamp(225px, 39svh, 310px);
-    --dm-strip-drop: clamp(12px, 4vw, 20px);
+    --dm-strip-lift: clamp(12px, 4vw, 20px);
   }
   .dm-film-portfolio > .dm-header { top: 16px; gap: 10px; margin-inline: 16px; }
 }
@@ -290,7 +290,7 @@ body:has(.dm-portfolio) { background: #f7f5f0; }
   z-index: 4;
   overflow: hidden;
   width: min(calc(100% - 32px), 1120px);
-  margin: -98px auto 52px;
+  margin: 0 auto 52px;
   border: 1px solid var(--dm-accent);
   border-radius: 18px;
   background: var(--dm-hero-background);

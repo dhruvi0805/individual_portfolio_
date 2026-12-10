@@ -83,7 +83,7 @@ test('the rendered reel accepts a frame click or tap', async ({ page, isMobile }
   const y = bounds.y + bounds.height / 2
   if (isMobile) await page.touchscreen.tap(x, y)
   else await page.mouse.click(x, y)
-  await expect(page.getByRole('region', { name: 'Selected case study' }).getByRole('heading', { level: 2, name: /^(NeuroNet|Bench & Bolt|DopaMenu|Funny Money)$/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Selected case study' }).getByRole('heading', { level: 2, name: /^(NeuroNet|Bench & Bolt|DopaMenu|Cheat Sheet|Funny Money)$/ })).toBeVisible()
 })
 
 test('the inline NeuroNet button performs a full navigation to the game', async ({ page, isMobile }) => {
@@ -99,4 +99,39 @@ test('the inline NeuroNet button performs a full navigation to the game', async 
   expect((await response).ok()).toBe(true)
   await expect(page).toHaveURL(gameUrl)
   await expect(page.getByRole('heading', { name: 'NeuroNet game' })).toBeVisible()
+})
+
+test('Cheat Sheet opens inline and offers separate app and case study links', async ({ page, context, baseURL }) => {
+  const appUrl = 'https://cheatsheet.bmctiernan.com/'
+  await context.route(appUrl, route => route.fulfill({ contentType: 'text/html', body: '<h1>Cheat Sheet app</h1>' }))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+
+  const reel = page.getByRole('region', { name: 'Featured projects' })
+  const frame = reel.getByRole('button', { name: 'Read the Cheat Sheet case study' })
+  await expect(frame.locator('img')).toHaveCSS('object-fit', 'contain')
+  await frame.click()
+
+  const card = page.getByRole('region', { name: 'Selected case study' })
+  await expect(page).toHaveURL(baseURL!)
+  await expect(card.getByRole('heading', { name: 'Cheat Sheet', level: 2 })).toBeVisible()
+  const visual = card.locator('.bench-hero-image')
+  await expect(visual).toBeVisible()
+  expect(await visual.evaluate(async (image: HTMLImageElement) => {
+    await image.decode()
+    return image.naturalWidth
+  })).toBe(1908)
+  await expect(card.getByRole('heading', { name: 'Put the course passage beside the answer.' })).toBeVisible()
+
+  const tryNow = card.getByRole('link', { name: /Try Now/ })
+  await expect(tryNow).toHaveAttribute('href', appUrl)
+  await expect(tryNow).toHaveAttribute('target', '_blank')
+  await expect(tryNow).toHaveAttribute('rel', 'noopener noreferrer')
+  const [app] = await Promise.all([page.waitForEvent('popup'), tryNow.click()])
+  await expect(app).toHaveURL(appUrl)
+  await app.close()
+
+  await card.getByRole('link', { name: 'Read case study' }).click()
+  await expect(page).toHaveURL(new URL('case-studies/cheatsheet.html', baseURL).href)
+  await expect(page.getByRole('heading', { name: 'Cheat Sheet', level: 1 })).toBeVisible()
 })

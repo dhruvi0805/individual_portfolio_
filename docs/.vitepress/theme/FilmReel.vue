@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import neuroImage from '../../case-studies/neuronet-brain.webp'
 import benchImage from '../../case-studies/bench-and-bolt-logo.webp'
 import dopaImage from '../../case-studies/dopamenu.webp'
+import cheatSheetImage from '../../case-studies/cheatsheet/home-dark.png'
 import { FILM_BORDER_COLOR, FILM_BORDER_WIDTH, mountFilmReel } from './film-reel'
 
 const props = defineProps<{ skipEntrance: boolean; selected: number | null }>()
@@ -13,6 +14,7 @@ const projects = [
   { title: 'NeuroNet', caption: 'Interaction design · Playable prototype', slug: 'neuronet', src: neuroImage, color: '#30234c' },
   { title: 'Bench & Bolt', caption: 'Systems design · Bike repair inquiry workflow', slug: 'bench-and-bolt', src: benchImage, color: '#201C19' },
   { title: 'DopaMenu', caption: 'Activity discovery · Vending machine interface', slug: 'dopamenu', src: dopaImage, color: '#DFE5D9' },
+  { title: 'Cheat Sheet', caption: 'AI product design · Course reference', slug: 'cheatsheet', src: cheatSheetImage, color: '#0f141a', contain: true },
 ].map((project) => ({
   ...project,
   href: './case-studies/' + project.slug + '.html',
@@ -29,6 +31,7 @@ const controls = ref<HTMLDivElement>()
 const active = computed(() => projects[current.value])
 let cleanup: (() => void) | undefined
 let motion: MediaQueryList | undefined
+
 
 function selectProject(event: MouseEvent, index: number) {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -124,7 +127,7 @@ onUnmounted(() => {
     <div ref="band" class="project-film-band" :class="{ 'is-ready': ready }" @filmrestore="restart">
       <canvas v-show="selected === null || canvasSelection" ref="canvas" aria-hidden="true"></canvas>
       <div v-if="!ready || (selected !== null && !canvasSelection)" ref="fallback" class="project-film-fallback" :style="{ border: fallbackBorder, '--dm-film-border-color': FILM_BORDER_COLOR }" @scroll.passive="updateStaticCaption">
-        <component :is="interactive ? 'button' : 'a'" v-for="(project, index) in projects" :key="project.slug" :type="interactive ? 'button' : undefined" :href="interactive ? undefined : project.href" @click="selectProject($event, index)" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame">
+        <component :is="interactive ? 'button' : 'a'" v-for="(project, index) in projects" :key="project.slug" :type="interactive ? 'button' : undefined" :href="interactive ? undefined : project.href" @click="selectProject($event, index)" :aria-label="'Read the ' + project.title + ' case study'" class="project-film-frame" :class="{ 'is-contained': project.contain }" :style="{ '--frame-matte': project.color }">
           <img v-if="project.src" :src="project.src" alt="">
           <span v-else :style="{ backgroundColor: project.color }">{{ project.title }}</span>
         </component>
@@ -177,6 +180,7 @@ canvas { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; 
   text-decoration: none;
 }
 .project-film-frame > * { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
+.project-film-frame.is-contained > img { object-fit: contain; background: var(--frame-matte); }
 .project-film-frame > span { display: grid; place-items: center; font-size: clamp(1.25rem, 3vw, 2rem); font-weight: 900; }
 .project-film :is(.project-film-frame, .project-film-controls button) { cursor: pointer; }
 .project-film :is(.project-film-frame, .project-film-controls button):focus-visible { outline: 2px solid var(--dm-hero-text); }
