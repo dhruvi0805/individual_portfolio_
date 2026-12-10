@@ -4,7 +4,7 @@ const repository = 'https://github.com/dhruvi0805/individual_portfolio_'
 const research = [
   { text: 'Employer research', link: '/employers' },
   { text: 'Portfolio fit', link: '/comparison' },
-  { text: 'Portfolio', link: '/portfolio' },
+  { text: 'Portfolio', link: '/' },
   { text: 'Peer review', link: '/review' }
 ]
 
@@ -114,8 +114,8 @@ export default defineConfig({
 `]],
   themeConfig: {
     nav: [
-      { text: 'Research', link: '/employers' },
-      { text: 'Portfolio', link: '/portfolio' },
+      { text: 'Research', link: '/career-research' },
+      { text: 'Portfolio', link: '/' },
       { text: 'Creative Project', link: '/creative-plan' }
     ],
     sidebar: [

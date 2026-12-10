@@ -229,7 +229,7 @@ Open on a darker hero with one large film reel. Use the cut-head entrance from t
 ## Implementation notes
 
 - Use the pasted React source as the motion reference. The right edge is still where the reference’s cut head enters. The animation being replaced is the full-band CSS slide currently on the branch.
-- Make the changes in `docs/portfolio.md`, `docs/.vitepress/theme/portfolio.css`, `FilmReel.vue`, and `film-reel.ts`. Use the existing Vue and WebGL implementation.
+- Make the changes in `docs/index.md`, `docs/.vitepress/theme/portfolio.css`, `FilmReel.vue`, and `film-reel.ts`. Use the existing Vue and WebGL implementation.
 - Start texture loading promptly and begin the rendered entrance once the opening frames are ready. Keep the opening state dark while the renderer prepares. Handle renderer failure or reduced motion by showing the settled hero and manually browsable project links immediately.
 - Start with `#10160B` for the darker hero background and retain the supplied `#D7DA80` for text on green. The new green and the settle measurements are starting values for the local preview.
 - Keep the name and reel within the viewport on narrow screens. Let keyboard focus skip the intro so links and focus indicators are reachable immediately.

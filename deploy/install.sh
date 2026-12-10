@@ -33,7 +33,6 @@ trap 'exit 1' HUP INT TERM
 
 tar -xzf - -C "$stage"
 test -s "$stage/site/index.html"
-test -s "$stage/site/portfolio.html"
 test "$(cat "$stage/site/deployment-revision.txt")" = "$revision"
 test -d site
 test -f nginx.conf
@@ -51,7 +50,8 @@ docker restart "$container" >/dev/null
 
 for attempt in {1..15}; do
   if [[ "$(curl -fsS --max-time 5 "https://dhruvi.live/deployment-revision.txt?revision=$revision")" == "$revision" ]] &&
-    curl -fsSL --max-time 10 -o /dev/null https://dhruvi.live/; then
+    [[ "$(curl -fsS --max-time 10 -o /dev/null -w '%{http_code}' https://dhruvi.live/)" == 200 ]] &&
+    [[ "$(curl -fsS --max-time 10 -o /dev/null -w '%{http_code} %{redirect_url}' https://dhruvi.live/portfolio.html)" == "301 https://dhruvi.live/" ]]; then
     printf 'Deployed %s to https://dhruvi.live\n' "$revision"
     exit 0
   fi

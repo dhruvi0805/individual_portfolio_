@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const origin = 'http://127.0.0.1:47761'
+const baseURL = origin + (process.env.PORTFOLIO_BASE_PATH ?? '/individual_portfolio_/')
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -8,7 +9,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: origin + '/individual_portfolio_/',
+    baseURL,
     trace: 'retain-on-failure',
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
@@ -18,7 +19,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run preview -- --port 47761',
-    url: origin + '/individual_portfolio_/',
+    url: baseURL,
     timeout: 30_000,
   },
 })

@@ -12,7 +12,7 @@ async function scan(page: Page) {
     .toEqual([])
 }
 
-for (const route of ['./', 'portfolio.html', 'case-studies/neuronet.html', 'case-studies/bench-and-bolt.html', 'case-studies/dopamenu.html', 'case-studies/funny-money.html']) {
+for (const route of ['./', 'career-research.html', 'case-studies/neuronet.html', 'case-studies/bench-and-bolt.html', 'case-studies/dopamenu.html', 'case-studies/funny-money.html']) {
   test('accessibility scan for ' + route, async ({ page }) => {
     expect((await page.goto(route))?.ok()).toBe(true)
     await scan(page)
@@ -20,7 +20,7 @@ for (const route of ['./', 'portfolio.html', 'case-studies/neuronet.html', 'case
 }
 
 test('accessibility scan for an opened case study with reduced motion', async ({ page }) => {
-  await page.goto('portfolio.html')
+  await page.goto('./')
   const controls = page.locator('.project-film-controls')
   const project = controls.getByRole('button', { name: 'DopaMenu' })
   await project.press('Enter')

@@ -1,5 +1,9 @@
+<script setup lang="ts">
+import { withBase } from 'vitepress'
+</script>
+
 <template>
-  <a href="../portfolio.html" class="dm-return-to-reel" data-no-router>← Back to reel</a>
+  <a :href="withBase('/')" class="dm-return-to-reel" data-no-router>← Back to reel</a>
 </template>
 
 <style scoped>
