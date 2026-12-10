@@ -1,8 +1,8 @@
 # Individual portfolio
 
-**[Open the live VitePress documentation](https://dhruvi.live/)**
+**[Open the live career research](https://dhruvi.live/career-research.html)**
 
-**[Live Portfolio](https://dhruvi.live/portfolio.html)** · [Case studies](https://dhruvi.live/portfolio.html#selected-work) · [Résumé draft](https://dhruvi.live/portfolio.html#resume-draft)
+**[Live Portfolio](https://dhruvi.live/)** · [Case studies](https://dhruvi.live/#selected-work) · [Résumé draft](https://dhruvi.live/#resume-draft)
 
 ## Review 1 · Career research
 
@@ -84,4 +84,4 @@ Use pure white (`#FFFFFF`) for the page and cards, near-black (`#151515`) for ty
 
 A partner can check the layout by finding DoorDash’s AI-related responsibility, opening the employer source, and explaining why it matters.
 
-See the [VitePress portfolio plan](docs/portfolio.md#winning-style--retro-bauhaus) and [issue #3](https://github.com/dhruvi0805/individual_portfolio_/issues/3). The alternatives above document the earlier exploration.
+See the [VitePress portfolio](docs/index.md) and [issue #3](https://github.com/dhruvi0805/individual_portfolio_/issues/3). The alternatives above document the earlier exploration.

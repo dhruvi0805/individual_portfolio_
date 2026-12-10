@@ -7,11 +7,11 @@ const studies = [
   ['funny-money', 'Funny Money', 1],
 ] as const
 
-test('research navigation and all internal case study assets resolve', async ({ page, request }) => {
-  expect((await page.goto('./'))?.ok()).toBe(true)
+test('research navigation and all internal case study assets resolve', async ({ page, request, baseURL }) => {
+  expect((await page.goto('career-research.html'))?.ok()).toBe(true)
   await expect(page.getByRole('heading', { name: 'AI product design and UX' })).toBeVisible()
   await page.getByRole('link', { name: 'Read employer evidence' }).click()
-  await expect(page).toHaveURL(/\/individual_portfolio_\/employers(?:\.html)?$/)
+  await expect(page).toHaveURL(/\/employers(?:\.html)?$/)
   await expect(page.getByRole('heading', { name: 'Employer research' })).toBeVisible()
 
   for (const [slug, title, figureCount] of studies) {
@@ -22,7 +22,7 @@ test('research navigation and all internal case study assets resolve', async ({ 
       images.map(image => (image as HTMLImageElement).src),
     )
     for (const asset of new Set(assets)) {
-      expect(asset).toContain('/individual_portfolio_/images/')
+      expect(asset).toContain(new URL('images/', baseURL).href)
       await expect(await request.get(asset)).toBeOK()
     }
     const mainLinks = await page.locator('main a[href^="http"]').evaluateAll(links =>
@@ -31,15 +31,21 @@ test('research navigation and all internal case study assets resolve', async ({ 
     expect(mainLinks.length).toBeGreaterThan(0)
     for (const link of mainLinks) expect(new URL(link).protocol).toBe('https:')
     await page.getByRole('link', { name: /Dhruvi Malusare, portfolio home/ }).click()
-    await expect(page).toHaveURL(/\/portfolio\.html#top$/)
+    await expect(page).toHaveURL(new URL('#top', baseURL).href)
     await expect(page.getByRole('heading', { level: 1, name: 'Dhruvi Malusare' })).toBeVisible()
   }
 })
 
-test('project keyboard controls open, switch and close inline case studies', async ({ page }) => {
+test('project keyboard controls open, switch and close inline case studies', async ({ page, baseURL }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  expect((await page.goto('portfolio.html'))?.ok()).toBe(true)
+  page.on('response', response => {
+    if (response.url().startsWith(baseURL!) && response.status() >= 400) {
+      errors.push(`${response.status()} ${response.url()}`)
+    }
+  })
+  expect((await page.goto('./'))?.ok()).toBe(true)
+  await expect(page).toHaveURL(baseURL!)
   const reel = page.getByRole('region', { name: 'Featured projects' })
   const controls = reel.locator('.project-film-controls')
   const card = page.getByRole('region', { name: 'Selected case study' })
@@ -66,7 +72,7 @@ test('project keyboard controls open, switch and close inline case studies', asy
 })
 
 test('the rendered reel accepts a frame click or tap', async ({ page, isMobile }) => {
-  await page.goto('portfolio.html')
+  await page.goto('./')
   const band = page.locator('.project-film-band.is-ready')
   await expect(band).toBeVisible({ timeout: 15_000 })
   await expect(page.locator('.dm-hero-opening')).toHaveCount(0, { timeout: 15_000 })
@@ -83,7 +89,7 @@ test('the rendered reel accepts a frame click or tap', async ({ page, isMobile }
 test('the inline NeuroNet button performs a full navigation to the game', async ({ page, isMobile }) => {
   const gameUrl = 'https://dhruvi0805.github.io/IS218_Game/play/'
   await page.route(gameUrl, route => route.fulfill({ contentType: 'text/html', body: '<h1>NeuroNet game</h1>' }))
-  await page.goto('portfolio.html')
+  await page.goto('./')
   await page.getByRole('button', { name: 'NeuroNet', exact: true }).press('Enter')
   const play = page.getByRole('region', { name: 'Selected case study' }).getByRole('link', { name: 'Play NeuroNet' })
   await expect(play).toHaveAttribute('target', '_self')

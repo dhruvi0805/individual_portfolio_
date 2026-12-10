@@ -20,4 +20,4 @@ I’m positioning myself as an **AI Product Designer · UX**. I use UX research 
 2. **Use Bench & Bolt and NeuroNet as supporting examples.** Show the repair handoff and edit lock for systems design, then the rule reveal for UX feedback.
 3. **Close with the next test.** Ask participants to choose an activity, explain why it fits, and show where the evidence came from. Record where they hesitate, then revise the design and retest.
 
-[Employer research and original postings](./employers.md) · [View the portfolio](./portfolio.md)
+[Employer research and original postings](./employers.md) · [View the portfolio](./index.md)

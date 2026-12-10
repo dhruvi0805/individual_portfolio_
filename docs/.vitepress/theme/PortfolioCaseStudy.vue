@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress'
 import ReelBackLink from './ReelBackLink.vue'
 
 type Figure = { src: string; alt: string; caption: string; width: number; height: number }
@@ -22,11 +23,11 @@ defineProps<{ study: Study; embedded?: boolean }>()
   <div class="dm-portfolio bench-study">
     <a v-if="!embedded" class="dm-skip" href="#main-content">Skip to content</a>
     <header v-if="!embedded" class="bench-header">
-      <a class="bench-monogram" href="../portfolio.html#top" aria-label="d. — Dhruvi Malusare, portfolio home">d.</a>
+      <a class="bench-monogram" :href="withBase('/#top')" aria-label="d. — Dhruvi Malusare, portfolio home">d.</a>
       <nav class="bench-nav" aria-label="Portfolio navigation">
-        <a class="bench-projects" href="../portfolio.html#selected-work">Projects</a>
-        <a href="../portfolio.html#resume-draft">Résumé</a>
-        <a href="../portfolio.html#contact">Contact</a>
+        <a class="bench-projects" :href="withBase('/#selected-work')">Projects</a>
+        <a :href="withBase('/#resume-draft')">Résumé</a>
+        <a :href="withBase('/#contact')">Contact</a>
       </nav>
     </header>
     <component :is="embedded ? 'div' : 'main'" :id="embedded ? undefined : 'main-content'" :tabindex="embedded ? undefined : -1">

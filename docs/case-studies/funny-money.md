@@ -7,11 +7,11 @@ description: How Dhruvi Malusare used student research to inform the Funny Money
 <div class="dm-portfolio dm-case-study">
   <a class="dm-skip" href="#main-content">Skip to content</a>
   <header class="dm-header">
-    <a class="dm-logo" href="../portfolio.html#top" aria-label="d. — Dhruvi Malusare, portfolio home">d.</a>
+    <a class="dm-logo" href="../#top" aria-label="d. — Dhruvi Malusare, portfolio home">d.</a>
     <nav class="dm-nav" aria-label="Portfolio navigation">
-      <a href="../portfolio.html#selected-work">Selected Work</a>
-      <a href="../portfolio.html#resume-draft">Résumé</a>
-      <a href="../portfolio.html#contact">Contact</a>
+      <a href="../#selected-work">Selected Work</a>
+      <a href="../#resume-draft">Résumé</a>
+      <a href="../#contact">Contact</a>
     </nav>
   </header>
   <main id="main-content" tabindex="-1">

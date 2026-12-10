@@ -13,4 +13,4 @@ I compared five employer postings to see what AI product design and UX work asks
 
 - **Accenture · Entry Level Advisory Program, Sourcing & Procurement Analyst.** Analysts synthesize spend data, identify sourcing opportunities, and validate AI outputs used in their daily work. It is a useful comparison for designing workflows around evidence and decisions. Procurement analysis and client recommendations are capabilities I would need to develop. [Employer posting](https://www.accenture.com/us-en/careers/jobdetails?id=R00367105_en)
 
-[How my portfolio fits these roles](./comparison.md) · [View the portfolio](./portfolio.md)
+[How my portfolio fits these roles](./comparison.md) · [View the portfolio](./index.md)
